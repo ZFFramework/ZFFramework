@@ -283,7 +283,7 @@ static void _ZFP_ZFTextTemplateApply_indexData(
     {
         _ZFP_ZFTextTemplateIndexDataState *indexDataState = stateMap.get(key);
         if(indexDataState == zfnull) {
-            indexDataState = &(stateMap.access(key));
+            indexDataState = &(stateMap[key]);
             indexDataState->indexData = param.indexData(key);
             if(indexDataState->indexData == zfnull) {
                 indexDataState->indexData = &(param.indexDataDefault());

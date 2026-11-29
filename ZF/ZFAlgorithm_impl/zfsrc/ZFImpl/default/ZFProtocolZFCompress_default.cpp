@@ -193,7 +193,7 @@ private:
                     // dir, discard
                 }
                 else {
-                    _itemMap.access(itemPath).itemType = ItemType_FileToKeep;
+                    _itemMap[itemPath].itemType = ItemType_FileToKeep;
                 }
             }
         }
@@ -525,7 +525,7 @@ public:
                             )) {
                         return zffalse;
                     }
-                    ItemInfo &itemInfo = _itemMap.access(itemPath);
+                    ItemInfo &itemInfo = _itemMap[itemPath];
                     itemInfo.itemType = ItemType_FileToAdd;
                     itemInfo.fileToAdd = cachePath;
                     _itemMap.remove(pathToMove);

@@ -53,7 +53,12 @@ ZFTYPEID_ACCESS_ONLY_DECLARE(ZFLIB_ZFCore, Info, Info)
 /**
  * @brief whether source code map should be enabled
  */
-ZFEXPORT_VAR_DECLARE(ZFLIB_ZFCore, zfbool, Enable)
+ZFEXPORT_VAR_DECLARE(ZFLIB_ZFCore, zfbool, enable)
+
+/**
+ * @brief return debug info, for debug use only
+ */
+ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFCore, zfstring, debugInfo)
 
 // ============================================================
 /** @brief see #ZFSourceCodeMap */
@@ -69,6 +74,11 @@ ZFMETHOD_FUNC_DECLARE_2(ZFLIB_ZFCore, void, detachNamespace
 /** @brief see #ZFSourceCodeMap */
 ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFCore, ZFCoreArray<Info>, checkNamespace
         , ZFMP_IN(const zfstring &, v)
+        )
+/** @brief for debug use only */
+ZFMETHOD_FUNC_DECLARE_2(ZFLIB_ZFCore, void, listNamespace
+        , ZFMP_IN(ZFCoreArray<zfstring> &, v)
+        , ZFMP_IN(ZFCoreArray<ZFCoreArray<Info> > &, info)
         )
 
 // ============================================================
@@ -86,6 +96,11 @@ ZFMETHOD_FUNC_DECLARE_2(ZFLIB_ZFCore, void, detachClass
 ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFCore, ZFCoreArray<Info>, checkClass
         , ZFMP_IN(const ZFClass *, v)
         )
+/** @brief for debug use only */
+ZFMETHOD_FUNC_DECLARE_2(ZFLIB_ZFCore, void, listClass
+        , ZFMP_IN(ZFCoreArray<const ZFClass *> &, v)
+        , ZFMP_IN(ZFCoreArray<ZFCoreArray<Info> > &, info)
+        )
 
 // ============================================================
 /** @brief see #ZFSourceCodeMap */
@@ -101,6 +116,11 @@ ZFMETHOD_FUNC_DECLARE_2(ZFLIB_ZFCore, void, detachMethod
 /** @brief see #ZFSourceCodeMap */
 ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFCore, ZFCoreArray<Info>, checkMethod
         , ZFMP_IN(const ZFMethod *, v)
+        )
+/** @brief for debug use only */
+ZFMETHOD_FUNC_DECLARE_2(ZFLIB_ZFCore, void, listMethod
+        , ZFMP_IN(ZFCoreArray<const ZFMethod *> &, v)
+        , ZFMP_IN(ZFCoreArray<ZFCoreArray<Info> > &, info)
         )
 
 ZF_NAMESPACE_END(ZFSourceCodeMap)

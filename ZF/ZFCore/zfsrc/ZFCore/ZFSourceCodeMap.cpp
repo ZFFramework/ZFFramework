@@ -1,5 +1,4 @@
 #include "ZFSourceCodeMap.h"
-#include "ZFSTLWrapper/zfstlhashmap.h"
 
 ZF_NAMESPACE_GLOBAL_BEGIN
 ZF_NAMESPACE_BEGIN(ZFSourceCodeMap)
@@ -8,10 +7,10 @@ ZFTYPEID_ACCESS_ONLY_DEFINE(Info, Info)
 ZFMETHOD_USER_REGISTER_FOR_WRAPPER_VAR(v_Info, ZFPathInfo, pathInfo)
 ZFMETHOD_USER_REGISTER_FOR_WRAPPER_VAR(v_Info, zfindex, line)
 
-ZFEXPORT_VAR_DEFINE(zfbool, Enable, zffalse)
+ZFEXPORT_VAR_DEFINE(zfbool, enable, zffalse)
 
 // ============================================================
-static zfimplhashmap<zfstring, ZFCoreArray<Info> > _ZFP_SCM_Namespace;
+static ZFCoreMap<zfstring, ZFCoreArray<Info> > _ZFP_SCM_Namespace;
 ZFMETHOD_FUNC_DEFINE_2(void, attachNamespace
         , ZFMP_IN(const zfstring &, v)
         , ZFMP_IN(const Info &, info)
@@ -28,29 +27,39 @@ ZFMETHOD_FUNC_DEFINE_2(void, detachNamespace
         , ZFMP_IN(const zfstring &, v)
         , ZFMP_IN(const Info &, info)
         ) {
-    zfimplhashmap<zfstring, ZFCoreArray<Info> >::iterator it = _ZFP_SCM_Namespace.find(v);
-    if(it == _ZFP_SCM_Namespace.end()) {
+    zfiter it = _ZFP_SCM_Namespace.iterFind(v);
+    if(!it) {
         return;
     }
-    it->second.removeElement(info);
-    if(it->second.isEmpty()) {
-        _ZFP_SCM_Namespace.erase(it);
+    ZFCoreArray<Info> &value = _ZFP_SCM_Namespace.iterValue(it);
+    value.removeElement(info);
+    if(value.isEmpty()) {
+        _ZFP_SCM_Namespace.iterRemove(it);
     }
 }
 ZFMETHOD_FUNC_DEFINE_1(ZFCoreArray<Info>, checkNamespace
         , ZFMP_IN(const zfstring &, v)
         ) {
-    zfimplhashmap<zfstring, ZFCoreArray<Info> >::iterator it = _ZFP_SCM_Namespace.find(v);
-    if(it != _ZFP_SCM_Namespace.end()) {
-        return it->second;
+    zfiter it = _ZFP_SCM_Namespace.iterFind(v);
+    if(it) {
+        return _ZFP_SCM_Namespace.iterValue(it);
     }
     else {
-        return ZFCoreArray<Info>();
+        return zfnull;
+    }
+}
+ZFMETHOD_FUNC_DEFINE_2(void, listNamespace
+        , ZFMP_IN(ZFCoreArray<zfstring> &, v)
+        , ZFMP_IN(ZFCoreArray<ZFCoreArray<Info> > &, info)
+        ) {
+    for(zfiter it = _ZFP_SCM_Namespace.iter(); it; ++it) {
+        v.add(_ZFP_SCM_Namespace.iterKey(it));
+        info.add(_ZFP_SCM_Namespace.iterValue(it));
     }
 }
 
 // ============================================================
-static zfimplhashmap<const ZFClass *, ZFCoreArray<Info> > _ZFP_SCM_Class;
+static ZFCoreMap<const ZFClass *, ZFCoreArray<Info> > _ZFP_SCM_Class;
 ZFMETHOD_FUNC_DEFINE_2(void, attachClass
         , ZFMP_IN(const ZFClass *, v)
         , ZFMP_IN(const Info &, info)
@@ -67,29 +76,39 @@ ZFMETHOD_FUNC_DEFINE_2(void, detachClass
         , ZFMP_IN(const ZFClass *, v)
         , ZFMP_IN(const Info &, info)
         ) {
-    zfimplhashmap<const ZFClass *, ZFCoreArray<Info> >::iterator it = _ZFP_SCM_Class.find(v);
-    if(it == _ZFP_SCM_Class.end()) {
+    zfiter it = _ZFP_SCM_Class.iterFind(v);
+    if(!it) {
         return;
     }
-    it->second.removeElement(info);
-    if(it->second.isEmpty()) {
-        _ZFP_SCM_Class.erase(it);
+    ZFCoreArray<Info> &value = _ZFP_SCM_Class.iterValue(it);
+    value.removeElement(info);
+    if(value.isEmpty()) {
+        _ZFP_SCM_Class.iterRemove(it);
     }
 }
 ZFMETHOD_FUNC_DEFINE_1(ZFCoreArray<Info>, checkClass
         , ZFMP_IN(const ZFClass *, v)
         ) {
-    zfimplhashmap<const ZFClass *, ZFCoreArray<Info> >::iterator it = _ZFP_SCM_Class.find(v);
-    if(it != _ZFP_SCM_Class.end()) {
-        return it->second;
+    zfiter it = _ZFP_SCM_Class.iterFind(v);
+    if(it) {
+        return _ZFP_SCM_Class.iterValue(it);
     }
     else {
-        return ZFCoreArray<Info>();
+        return zfnull;
+    }
+}
+ZFMETHOD_FUNC_DEFINE_2(void, listClass
+        , ZFMP_IN(ZFCoreArray<const ZFClass *> &, v)
+        , ZFMP_IN(ZFCoreArray<ZFCoreArray<Info> > &, info)
+        ) {
+    for(zfiter it = _ZFP_SCM_Class.iter(); it; ++it) {
+        v.add(_ZFP_SCM_Class.iterKey(it));
+        info.add(_ZFP_SCM_Class.iterValue(it));
     }
 }
 
 // ============================================================
-static zfimplhashmap<const ZFMethod *, ZFCoreArray<Info> > _ZFP_SCM_Method;
+static ZFCoreMap<const ZFMethod *, ZFCoreArray<Info> > _ZFP_SCM_Method;
 ZFMETHOD_FUNC_DEFINE_2(void, attachMethod
         , ZFMP_IN(const ZFMethod *, v)
         , ZFMP_IN(const Info &, info)
@@ -106,24 +125,34 @@ ZFMETHOD_FUNC_DEFINE_2(void, detachMethod
         , ZFMP_IN(const ZFMethod *, v)
         , ZFMP_IN(const Info &, info)
         ) {
-    zfimplhashmap<const ZFMethod *, ZFCoreArray<Info> >::iterator it = _ZFP_SCM_Method.find(v);
-    if(it == _ZFP_SCM_Method.end()) {
+    zfiter it = _ZFP_SCM_Method.iterFind(v);
+    if(!it) {
         return;
     }
-    it->second.removeElement(info);
-    if(it->second.isEmpty()) {
-        _ZFP_SCM_Method.erase(it);
+    ZFCoreArray<Info> &value = _ZFP_SCM_Method.iterValue(it);
+    value.removeElement(info);
+    if(value.isEmpty()) {
+        _ZFP_SCM_Method.iterRemove(it);
     }
 }
 ZFMETHOD_FUNC_DEFINE_1(ZFCoreArray<Info>, checkMethod
         , ZFMP_IN(const ZFMethod *, v)
         ) {
-    zfimplhashmap<const ZFMethod *, ZFCoreArray<Info> >::iterator it = _ZFP_SCM_Method.find(v);
-    if(it != _ZFP_SCM_Method.end()) {
-        return it->second;
+    zfiter it = _ZFP_SCM_Method.iterFind(v);
+    if(it) {
+        return _ZFP_SCM_Method.iterValue(it);
     }
     else {
-        return ZFCoreArray<Info>();
+        return zfnull;
+    }
+}
+ZFMETHOD_FUNC_DEFINE_2(void, listMethod
+        , ZFMP_IN(ZFCoreArray<const ZFMethod *> &, v)
+        , ZFMP_IN(ZFCoreArray<ZFCoreArray<Info> > &, info)
+        ) {
+    for(zfiter it = _ZFP_SCM_Method.iter(); it; ++it) {
+        v.add(_ZFP_SCM_Method.iterKey(it));
+        info.add(_ZFP_SCM_Method.iterValue(it));
     }
 }
 
@@ -139,14 +168,67 @@ private:
         ZFClassDataUpdateData const &data = zfargs.param0().to<v_ZFClassDataUpdateData *>()->zfv;
         if(data.changeType == ZFClassDataUpdateTypeDetach) {
             if(data.changedClass) {
-                _ZFP_SCM_Class.erase(data.changedClass);
+                _ZFP_SCM_Class.remove(data.changedClass);
             }
             if(data.changedMethod) {
-                _ZFP_SCM_Method.erase(data.changedMethod);
+                _ZFP_SCM_Method.remove(data.changedMethod);
             }
         }
     }
 ZF_GLOBAL_INITIALIZER_END(ZFSourceCodeMapAutoClean)
+
+ZFMETHOD_FUNC_DEFINE_0(zfstring, debugInfo) {
+    zfstring ret;
+    ret += "[";
+
+    {
+        ret += "[";
+        zfbool first = zftrue;
+        for(zfiter it = _ZFP_SCM_Namespace.iter(); it; ++it) {
+            if(first) {
+                first = zffalse;
+            }
+            else {
+                ret += ",";
+            }
+            ret += _ZFP_SCM_Namespace.iterKey(it);
+        }
+        ret += "]";
+    }
+    ret += ",";
+    {
+        ret += "[";
+        zfbool first = zftrue;
+        for(zfiter it = _ZFP_SCM_Class.iter(); it; ++it) {
+            if(first) {
+                first = zffalse;
+            }
+            else {
+                ret += ",";
+            }
+            _ZFP_SCM_Class.iterKey(it)->objectInfoTrimT(ret);
+        }
+        ret += "]";
+    }
+    ret += ",";
+    {
+        ret += "[";
+        zfbool first = zftrue;
+        for(zfiter it = _ZFP_SCM_Method.iter(); it; ++it) {
+            if(first) {
+                first = zffalse;
+            }
+            else {
+                ret += ",";
+            }
+            _ZFP_SCM_Method.iterKey(it)->objectInfoTrimT(ret);
+        }
+        ret += "]";
+    }
+
+    ret += "]";
+    return ret;
+}
 
 ZF_NAMESPACE_END(ZFSourceCodeMap)
 ZF_NAMESPACE_GLOBAL_END

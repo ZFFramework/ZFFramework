@@ -39,6 +39,15 @@ public:
         return ret;
     }
 
+    /** @brief return short info */
+    void objectInfoTrimT(ZF_IN_OUT zfstring &ret) const;
+    /** @brief return short info */
+    zfstring objectInfoTrim(void) const {
+        zfstring ret;
+        this->objectInfoTrimT(ret);
+        return ret;
+    }
+
 public:
     /**
      * @brief internal property id, for debug use only

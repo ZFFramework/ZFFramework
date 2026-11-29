@@ -66,7 +66,7 @@ _ZFP_PrtDT &_ZFP_ZFProtocolImplDataRegister(
         ) {
     _ZFP_PrtDT *dataHolder = _ZFP_ZFProtocolDataMap.get(protocolName);
     if(dataHolder == zfnull) {
-        dataHolder = &(_ZFP_ZFProtocolDataMap.access(protocolName));
+        dataHolder = &(_ZFP_ZFProtocolDataMap[protocolName]);
         dataHolder->protocolName = protocolName;
         dataHolder->protocolOptional = protocolOptional;
         dataHolder->implTryAccessCallback = implTryAccessCallback;

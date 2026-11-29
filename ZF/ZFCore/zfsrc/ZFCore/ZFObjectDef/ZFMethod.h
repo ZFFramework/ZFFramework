@@ -296,6 +296,15 @@ public:
         return ret;
     }
 
+    /** @brief return short info */
+    void objectInfoTrimT(ZF_IN_OUT zfstring &ret) const;
+    /** @brief return object info */
+    zfstring objectInfoTrim(void) const {
+        zfstring ret;
+        this->objectInfoTrimT(ret);
+        return ret;
+    }
+
     // ============================================================
     // general
 public:

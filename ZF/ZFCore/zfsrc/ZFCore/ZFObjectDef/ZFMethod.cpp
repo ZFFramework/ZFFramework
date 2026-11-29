@@ -270,6 +270,19 @@ void ZFMethod::objectInfoT(ZF_IN_OUT zfstring &ret) const {
         ret += "(void)";
     }
 }
+void ZFMethod::objectInfoTrimT(ZF_IN_OUT zfstring &ret) const {
+    if(this->isFuncType()) {
+        if(this->methodNamespace()) {
+            ret += this->methodNamespace();
+            ret += "::";
+        }
+    }
+    else {
+        ret += this->ownerClass()->classNameFull();
+        ret += "::";
+    }
+    ret += this->methodName();
+}
 
 zfbool ZFMethod::paramTypeIdIsMatch(
         ZF_IN_OPT const zfchar *paramTypeId0 /* = zfnull */

@@ -93,7 +93,7 @@ private:
     void _headersCacheUpdate(ZF_OUT ZFCoreMap<zfstring, zfstring> &dst, ZF_IN const T_Multimap &src) {
         if(dst.isEmpty() && !src.empty()) {
             for(auto srcIt = src.begin(); srcIt != src.end(); ++srcIt) {
-                zfstring &value = dst.access(srcIt->first.c_str());
+                zfstring &value = dst[srcIt->first.c_str()];
                 if(value) {
                     value += ", ";
                 }

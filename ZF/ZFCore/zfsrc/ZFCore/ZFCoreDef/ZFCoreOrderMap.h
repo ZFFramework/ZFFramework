@@ -305,6 +305,10 @@ public:
         _dInit();
         return ((ImplValue *)d->access(_KeyCreate(key), _ValueCreate))->v;
     }
+    /** @brief call #access and return value's reference */
+    T_Value &operator [] (ZF_IN const T_Key &key) {
+        return this->access(key);
+    }
 
     /** @brief see #allKey */
     void allKeyT(ZF_IN_OUT ZFCoreArray<T_Key> &ret) const {

@@ -22,7 +22,7 @@ void _ZFP_ZFUIImageSerializeTypeRegister(
             , "[ZFUIIMAGE_SERIALIZE_TYPE_DEFINE] %s already registered"
             , name
             );
-    m.access(name) = fromCallback;
+    m[name] = fromCallback;
 }
 void _ZFP_ZFUIImageSerializeTypeUnregister(ZF_IN const zfstring &name) {
     ZFCoreMutexLocker();

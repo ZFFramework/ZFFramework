@@ -12,7 +12,7 @@ ZF_NAMESPACE_GLOBAL_BEGIN
 /**
  * @brief a list of local path to map
  *
- * #ZFSourceCodeMap::Enable must be set to use
+ * #ZFSourceCodeMap::enable must be set to use
  */
 ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFLua, ZFCoreArray<zfstring> &, ZFLuaLSPGenSourceRootList)
 /**

@@ -621,7 +621,7 @@ ZFMETHOD_DEFINE_3(ZFState, void, set
         {
             ZFObjectLocker(this);
             if(value) {
-                _ZFP_ZFStateData &data = d->m.access(key);
+                _ZFP_ZFStateData &data = d->m[key];
                 data.updateTime = ZFTime::currentTime();
                 data.expireTime = (expire > 0 ? data.updateTime + expire : 0);
                 data.value = value;
@@ -635,7 +635,7 @@ ZFMETHOD_DEFINE_3(ZFState, void, set
     else {
         {
             ZFObjectLocker(this);
-            _ZFP_ZFStateData &data = d->pending.access(key);
+            _ZFP_ZFStateData &data = d->pending[key];
             data.updateTime = ZFTime::currentTime();
             data.expireTime = (expire > 0 ? data.updateTime + expire : 0);
             data.value = value;

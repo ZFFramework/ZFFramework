@@ -548,7 +548,7 @@ ZFMETHOD_FUNC_DEFINE_1(zfautoT<ZFHttpResponse>, ZFHttpHeadCache
     // save cache
     if(recv != zfnull) {
         ZFCoreMutexLocker();
-        _ZFP_ZFHttpHeadCache &cache = _ZFP_ZFHttpHeadCacheMap.access(url);
+        _ZFP_ZFHttpHeadCache &cache = _ZFP_ZFHttpHeadCacheMap[url];
         cache.cacheTime = curTime;
         cache.cache = recv;
     }

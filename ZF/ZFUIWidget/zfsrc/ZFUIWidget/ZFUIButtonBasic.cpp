@@ -331,7 +331,7 @@ ZFSTYLE_DEFAULT_DEFINE(ZFUIButtonBasic)
                     , _ZFP_ZFUIButtonBasicPrivate *, d \
                     ) { \
                 const ZFProperty *prop = zfargs.param0().to<v_ZFProperty *>()->zfv; \
-                d->modMap.access(zfargs.sender()).add(prop); \
+                d->modMap[zfargs.sender()].add(prop); \
                 if(d->T_Component##View == zfnull) { \
                     d->T_Component##ViewPrepare(); \
                 } \

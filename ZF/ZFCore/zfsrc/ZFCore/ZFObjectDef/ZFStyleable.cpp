@@ -169,7 +169,7 @@ ZF_STATIC_INITIALIZER_END(ZFStyleableDefaultStyleDataHolder)
 void **_ZFP_ZFStyleableDefaultRefAccess(ZF_IN const zfstring &name) {
     ZFCoreMutexLocker();
     ZFCoreMap<zfstring, void *> &m = ZF_STATIC_INITIALIZER_INSTANCE(ZFStyleableDefaultStyleDataHolder)->instanceDataMap;
-    return &(m.access(name));
+    return &(m[name]);
 }
 
 // ============================================================

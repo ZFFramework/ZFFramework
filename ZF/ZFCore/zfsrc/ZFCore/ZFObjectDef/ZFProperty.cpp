@@ -32,6 +32,11 @@ void ZFProperty::objectInfoT(ZF_IN_OUT zfstring &ret) const {
     ret += "::";
     ret += this->propertyName();
 }
+void ZFProperty::objectInfoTrimT(ZF_IN_OUT zfstring &ret) const {
+    ret += this->ownerClass()->classNameFull();
+    ret += "::";
+    ret += this->propertyName();
+}
 
 zfbool ZFProperty::propertySerializable(void) const {
     if(zfstringIsEqual(this->propertyTypeId(), ZFTypeId_none())) {

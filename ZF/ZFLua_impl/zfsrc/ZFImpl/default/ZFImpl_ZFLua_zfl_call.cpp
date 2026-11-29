@@ -88,7 +88,7 @@ static int _ZFP_ZFImpl_ZFLua_zfl_call(ZF_IN lua_State *L) {
         ;
     ZFDI_invoke(zfargs, name, zftrue);
     if(zfargs.success()) {
-        if(ZFSourceCodeMap::Enable()) {
+        if(ZFSourceCodeMap::enable()) {
             ZFImpl_ZFLua_ZFSourceCodeMapUpdate(L, zfargs, name);
         }
 

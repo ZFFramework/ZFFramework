@@ -48,21 +48,21 @@ static void _ZFP_ZFLuaLSPGen_sourceInfo(
 }
 static zfstring _ZFP_ZFLuaLSPGen_sourceInfoForNamespace(ZF_IN const zfstring &v) {
     zfstring ret;
-    if(ZFSourceCodeMap::Enable()) {
+    if(ZFSourceCodeMap::enable()) {
         _ZFP_ZFLuaLSPGen_sourceInfo(ret, ZFSourceCodeMap::checkNamespace(v));
     }
     return ret;
 }
 static zfstring _ZFP_ZFLuaLSPGen_sourceInfoForClass(ZF_IN const ZFClass *v) {
     zfstring ret;
-    if(ZFSourceCodeMap::Enable()) {
+    if(ZFSourceCodeMap::enable()) {
         _ZFP_ZFLuaLSPGen_sourceInfo(ret, ZFSourceCodeMap::checkClass(v));
     }
     return ret;
 }
 static zfstring _ZFP_ZFLuaLSPGen_sourceInfoForMethod(ZF_IN const ZFMethod *v) {
     zfstring ret;
-    if(ZFSourceCodeMap::Enable()) {
+    if(ZFSourceCodeMap::enable()) {
         _ZFP_ZFLuaLSPGen_sourceInfo(ret, ZFSourceCodeMap::checkMethod(v));
     }
     return ret;
@@ -531,7 +531,7 @@ static void _ZFP_ZFLuaLSPGen_class(
         }
         // member methods
         _ZFP_ZFLuaLSPGen_method(output, luaKeywords, m);
-        methodMap.access(m->methodName()).add(m);
+        methodMap[m->methodName()].add(m);
     }
 }
 static void _ZFP_ZFLuaLSPGen_allClass(

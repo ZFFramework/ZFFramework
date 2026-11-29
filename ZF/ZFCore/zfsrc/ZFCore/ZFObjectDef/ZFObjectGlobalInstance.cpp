@@ -95,7 +95,7 @@ ZF_STATIC_INITIALIZER_END(ZFClassSingletonInstanceRefHolder)
 void **_ZFP_ZFClassSingletonInstanceRefAccess(ZF_IN const zfstring &sig) {
     ZFCoreMutexLocker();
     ZFCoreMap<zfstring, void *> &m = ZF_STATIC_INITIALIZER_INSTANCE(ZFClassSingletonInstanceRefHolder)->singletonInstanceMap;
-    return &(m.access(sig));
+    return &(m[sig]);
 }
 
 ZF_NAMESPACE_GLOBAL_END

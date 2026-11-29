@@ -182,7 +182,7 @@ ZFImpl_sys_SDL_MouseState &ZFImpl_sys_SDL_RootWindow::mouseState(
         ZF_IN Uint32 which
         , ZF_IN Uint8 button
         ) {
-    return d->mouseState.access(zfidentityHash(which, button));
+    return d->mouseState[zfidentityHash(which, button)];
 }
 
 // ============================================================

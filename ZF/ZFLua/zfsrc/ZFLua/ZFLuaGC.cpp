@@ -83,7 +83,7 @@ ZFMETHOD_FUNC_DEFINE_1(void, ZFLuaGC
             ZF_GLOBAL_INITIALIZER_CLASS(ZFLuaGCHolder) *d = ZF_GLOBAL_INITIALIZER_INSTANCE(ZFLuaGCHolder);
             d->m.remove(L);
         } ZFLISTENER_END()
-        m.access(L) = zfpostDelayed(1000, gcAction, gcThread);
+        m[L] = zfpostDelayed(1000, gcAction, gcThread);
     }
 }
 

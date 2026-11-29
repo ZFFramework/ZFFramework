@@ -434,7 +434,7 @@ _ZFP_ZFEnumData &_ZFP_ZFEnumDataAccess(ZF_IN const ZFClass *ownerClass) {
     if(d != zfnull) {
         return *d;
     }
-    d = &(_ZFP_ZFEnumDataMap.access(ownerClass->classNameFull()));
+    d = &(_ZFP_ZFEnumDataMap[ownerClass->classNameFull()]);
     d->ownerClass = ownerClass;
     return *d;
 }

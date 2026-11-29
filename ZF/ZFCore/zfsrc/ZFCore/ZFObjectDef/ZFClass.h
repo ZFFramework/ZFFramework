@@ -142,6 +142,17 @@ public:
         return ret;
     }
 
+    /** @brief return short info */
+    void objectInfoTrimT(ZF_IN_OUT zfstring &ret) const {
+        ret += this->classNameFull();
+    }
+    /** @brief return short info */
+    zfstring objectInfoTrim(void) const {
+        zfstring ret;
+        this->objectInfoTrimT(ret);
+        return ret;
+    }
+
     /** @brief see #objectInfoOfInheritTree */
     void objectInfoOfInheritTreeT(ZF_IN_OUT zfstring &ret) const;
     /**
