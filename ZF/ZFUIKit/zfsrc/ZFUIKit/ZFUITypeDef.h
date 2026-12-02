@@ -160,6 +160,17 @@ ZFMETHOD_FUNC_INLINE_DECLARE_2(ZFLIB_ZFUIKit, ZFUIPoint, ZFUIPointDec
     return ret;
 }
 
+/**
+ * @brief util to change pointer/vector length
+ */
+ZFMETHOD_FUNC_INLINE_DECLARE_2(ZFLIB_ZFUIKit, ZFUIPoint, ZFUIPointWithLength
+        , ZFMP_IN(const ZFUIPoint &, p)
+        , ZFMP_IN(zffloat, len)
+        ) {
+    zffloat t = zfm_sqrt(p.x * p.x + p.y * p.y);
+    return ZFUIPointCreate(p.x * t, p.y * t);
+}
+
 // ============================================================
 // ZFUIMargin
 /**

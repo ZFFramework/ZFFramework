@@ -56,6 +56,10 @@ ZFMETHOD_FUNC_INLINE_DEFINE_2(ZFUIPoint, ZFUIPointDec
         , ZFMP_IN(const ZFUIPoint &, point)
         , ZFMP_IN(const ZFUIPoint &, offset)
         )
+ZFMETHOD_FUNC_INLINE_DEFINE_2(ZFUIPoint, ZFUIPointWithLength
+        , ZFMP_IN(const ZFUIPoint &, p)
+        , ZFMP_IN(zffloat, len)
+        )
 ZFTYPEID_DEFINE_BY_STRING_CONVERTER(ZFUIPoint, ZFUIPoint, {
         ZFCoreArray<zffloat> buf;
         if(!ZFCoreDataPairSplitFloat(buf, 2, src, srcLen)) {
