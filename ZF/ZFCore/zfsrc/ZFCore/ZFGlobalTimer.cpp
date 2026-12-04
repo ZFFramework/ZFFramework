@@ -45,10 +45,11 @@ protected:
 ZFOBJECT_REGISTER(_ZFP_I_ZFGlobalTimer)
 
 // ============================================================
+zftimet _ZFP_ZFGlobalTimerIntervalDefault = 30;
+zftimet _ZFP_ZFGlobalTimerInterval = _ZFP_ZFGlobalTimerIntervalDefault;
 ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFGlobalTimerDataHolder, ZFLevelZFFrameworkHigh) {
     this->globalTimer = zfnull;
-    this->globalTimerIntervalDefault = 30; // 1000/30, 30fps by default
-    this->globalTimerInterval = this->globalTimerIntervalDefault;
+    _ZFP_ZFGlobalTimerIntervalDefault = _ZFP_ZFGlobalTimerInterval = 30; // 1000/30, 30fps by default
     this->globalTimerManualStep = zffalse;
 }
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFGlobalTimerDataHolder) {
@@ -57,8 +58,6 @@ ZF_GLOBAL_INITIALIZER_DESTROY(ZFGlobalTimerDataHolder) {
         this->globalTimer = zfnull;
     }
 }
-zftimet globalTimerIntervalDefault;
-zftimet globalTimerInterval;
 zfautoT<_ZFP_I_ZFGlobalTimer> globalTimer;
 zfbool globalTimerManualStep;
 void checkCleanup(void) {
@@ -136,29 +135,25 @@ ZFMETHOD_FUNC_DEFINE_0(void, ZFGlobalTimerDetachAll) {
 }
 
 // ============================================================
-ZFMETHOD_FUNC_DEFINE_0(zftimet const &, ZFGlobalTimerIntervalDefault) {
-    return ZF_GLOBAL_INITIALIZER_INSTANCE(ZFGlobalTimerDataHolder)->globalTimerIntervalDefault;
-}
+ZFMETHOD_FUNC_INLINE_DEFINE_0(zftimet const &, ZFGlobalTimerIntervalDefault)
 ZFMETHOD_FUNC_DEFINE_1(void, ZFGlobalTimerIntervalDefault
         , ZFMP_IN(zftimet const &, intervalDefault)
         ) {
     ZFCoreAssert(intervalDefault > 0);
-    ZF_GLOBAL_INITIALIZER_INSTANCE(ZFGlobalTimerDataHolder)->globalTimerIntervalDefault = intervalDefault;
+    _ZFP_ZFGlobalTimerIntervalDefault = intervalDefault;
 }
-ZFMETHOD_FUNC_DEFINE_0(zftimet const &, ZFGlobalTimerInterval) {
-    return ZF_GLOBAL_INITIALIZER_INSTANCE(ZFGlobalTimerDataHolder)->globalTimerInterval;
-}
+ZFMETHOD_FUNC_INLINE_DEFINE_0(zftimet const &, ZFGlobalTimerInterval)
 ZFMETHOD_FUNC_DEFINE_1(void, ZFGlobalTimerInterval
         , ZFMP_IN(zftimet const &, interval)
         ) {
     ZFCoreAssert(interval > 0);
     ZFCoreMutexLocker();
     ZF_GLOBAL_INITIALIZER_CLASS(ZFGlobalTimerDataHolder) *d = ZF_GLOBAL_INITIALIZER_INSTANCE(ZFGlobalTimerDataHolder);
-    if(d->globalTimerInterval != interval) {
-        d->globalTimerInterval = interval;
+    if(_ZFP_ZFGlobalTimerInterval != interval) {
+        _ZFP_ZFGlobalTimerInterval = interval;
         if(d->globalTimer != zfnull && d->globalTimer->started()) {
             d->globalTimer->stop();
-            d->globalTimer->interval(d->globalTimerInterval);
+            d->globalTimer->interval(_ZFP_ZFGlobalTimerInterval);
             d->globalTimer->start();
         }
     }

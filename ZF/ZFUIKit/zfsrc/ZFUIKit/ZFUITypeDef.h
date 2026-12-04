@@ -167,7 +167,7 @@ ZFMETHOD_FUNC_INLINE_DECLARE_2(ZFLIB_ZFUIKit, ZFUIPoint, ZFUIPointWithLength
         , ZFMP_IN(const ZFUIPoint &, p)
         , ZFMP_IN(zffloat, len)
         ) {
-    zffloat t = zfm_sqrt(p.x * p.x + p.y * p.y);
+    zffloat t = len / zfm_sqrt(p.x * p.x + p.y * p.y);
     return ZFUIPointCreate(p.x * t, p.y * t);
 }
 

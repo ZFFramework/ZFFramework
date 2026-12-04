@@ -44,14 +44,20 @@ ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFCore, void, ZFGlobalTimerDetach
 ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFCore, void, ZFGlobalTimerDetachAll)
 
 // ============================================================
+extern ZFLIB_ZFCore zftimet _ZFP_ZFGlobalTimerIntervalDefault;
+extern ZFLIB_ZFCore zftimet _ZFP_ZFGlobalTimerInterval;
 /** @brief see #ZFGlobalTimerAttach */
-ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFCore, zftimet const &, ZFGlobalTimerIntervalDefault)
+ZFMETHOD_FUNC_INLINE_DECLARE_0(ZFLIB_ZFCore, zftimet const &, ZFGlobalTimerIntervalDefault) {
+    return _ZFP_ZFGlobalTimerIntervalDefault;
+}
 /** @brief see #ZFGlobalTimerAttach */
 ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFCore, void, ZFGlobalTimerIntervalDefault
         , ZFMP_IN(zftimet const &, intervalDefault)
         )
 /** @brief see #ZFGlobalTimerAttach */
-ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFCore, zftimet const &, ZFGlobalTimerInterval)
+ZFMETHOD_FUNC_INLINE_DECLARE_0(ZFLIB_ZFCore, zftimet const &, ZFGlobalTimerInterval) {
+    return _ZFP_ZFGlobalTimerInterval;
+}
 /** @brief see #ZFGlobalTimerAttach */
 ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFCore, void, ZFGlobalTimerInterval
         , ZFMP_IN(zftimet const &, interval)
