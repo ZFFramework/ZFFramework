@@ -1,4 +1,5 @@
-<ZF_SH> "<ZF_ROOT_PATH>\tools\common\git_check.<ZF_SH_EXT>" "https://github.com/lua/lua" master "<ZF_WORK_DIR>\_repo\lua"
+<ZF_COMMENT> crash after commit 65c3845d78de117995003d4ac5ae14a4df8050a6, in release build
+<ZF_SH> "<ZF_ROOT_PATH>\tools\common\git_check.<ZF_SH_EXT>" "https://github.com/lua/lua" v5.5.1 "<ZF_WORK_DIR>\_repo\lua"
 
 
 
