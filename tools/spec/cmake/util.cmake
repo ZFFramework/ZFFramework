@@ -9,9 +9,7 @@ function(zfprojCxxStandard target stdCfg)
 endfunction()
 
 function(zfprojCxxFlags target)
-    target_compile_options(${target} PRIVATE
-        "$<$<CONFIG:DEBUG>:-DDEBUG>"
-    )
+    target_compile_options(${target} PRIVATE "$<$<CONFIG:DEBUG>:-DDEBUG>")
     if(MSVC)
         target_compile_options(${target} PRIVATE /EHs- /EHc- /GR-)
     else()

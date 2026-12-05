@@ -6,6 +6,37 @@
 ZF_NAMESPACE_GLOBAL_BEGIN
 
 // ============================================================
+ZF_STATIC_REGISTER_INIT(_ZFP_ZF_ENV) {
+    {
+        ZFMethodFuncUserRegister_0(resultMethod, {
+            #if ZF_ENV_CPP11
+                return zftrue;
+            #else
+                return zffalse;
+            #endif
+        }, "", zfbool, "ZF_ENV_CPP11");
+    }
+    {
+        ZFMethodFuncUserRegister_0(resultMethod, {
+            #if ZF_ENV_LAMBDA
+                return zftrue;
+            #else
+                return zffalse;
+            #endif
+        }, "", zfbool, "ZF_ENV_LAMBDA");
+    }
+    {
+        ZFMethodFuncUserRegister_0(resultMethod, {
+            #if ZF_ENV_DEBUG
+                return zftrue;
+            #else
+                return zffalse;
+            #endif
+        }, "", zfbool, "ZF_ENV_DEBUG");
+    }
+}
+ZF_STATIC_REGISTER_END(_ZFP_ZF_ENV)
+
 ZFEXPORT_VAR_READONLY_DEFINE(zfint, ZF_ENV_ZFVERSION_MAIN, ZF_ENV_ZFVERSION_MAIN())
 ZFEXPORT_VAR_READONLY_DEFINE(zfint, ZF_ENV_ZFVERSION_SUB, ZF_ENV_ZFVERSION_SUB())
 ZFEXPORT_VAR_READONLY_DEFINE(zfint, ZF_ENV_ZFVERSION_MINOR, ZF_ENV_ZFVERSION_MINOR())
