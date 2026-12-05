@@ -14,6 +14,10 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  */
 ZFENUM_BEGIN(ZFLIB_ZFUIKit, ZFEnvDeviceUIType)
     /**
+     * @brief unknown device
+     */
+    ZFENUM_VALUE(Unknown)
+    /**
      * @brief desktop devices such as PC or laptop,
      *   usually have large display and have keyboard and mouse as input
      */
@@ -39,6 +43,7 @@ ZFENUM_BEGIN(ZFLIB_ZFUIKit, ZFEnvDeviceUIType)
      */
     ZFENUM_VALUE(TV)
 ZFENUM_SEPARATOR()
+    ZFENUM_VALUE_REGISTER(Unknown)
     ZFENUM_VALUE_REGISTER(Desktop)
     ZFENUM_VALUE_REGISTER(Pad)
     ZFENUM_VALUE_REGISTER(Phone)
@@ -51,20 +56,18 @@ ZF_NAMESPACE_BEGIN(ZFEnvInfo)
 
 // ============================================================
 /**
- * @brief device type, #v_ZFEnvDeviceUIType::e_Desktop if not available
+ * @brief device type, #v_ZFEnvDeviceUIType::e_Unknown if not available
  */
-ZFMETHOD_FUNC_DECLARE_1(ZFLIB_ZFUIKit, ZFEnvDeviceUIType, deviceUIType
-        , ZFMP_IN_OPT(ZFEnvDeviceUIType, defaultValue, v_ZFEnvDeviceUIType::e_Desktop)
-        )
+ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFUIKit, ZFEnvDeviceUIType, deviceUIType)
 
 // ============================================================
 /**
- * @brief locale info, e.g. "CN"
+ * @brief locale info, e.g. "CN", recommended implemented in `ISO 3166-1`
  */
 ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFUIKit, zfstring, localeId)
 
 /**
- * @brief locale language info, e.g. "zh"
+ * @brief locale language info, e.g. "zh", recommended implemented in `ISO 639`
  */
 ZFMETHOD_FUNC_DECLARE_0(ZFLIB_ZFUIKit, zfstring, localeLangId)
 

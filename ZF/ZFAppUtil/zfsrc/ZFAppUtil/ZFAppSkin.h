@@ -44,15 +44,7 @@ protected:
  *   -  specially:
  *     -  `skin/default.*` file or `skin/default.*` dir would be loaded
  *       before loading each skin
- *     -  `skin/config.*` file would be loaded to detect each skin names for display,
- *       with this format:
- *       @code
- *         <ZFStyleList>
- *             <zfstring prop="skinName_<skinId>" value="<skinName>" />
- *             <zfstring prop="skinName_your_skin_id" value="YourSkinName" />
- *             ...
- *         </ZFStyleList>
- *       @endcode
+ *     -  `skinName_<skinId>` would be used for each skin's name for display
  * -# #ZFStyleLoadAsync would be called to load the skin files
  *
  * typical usage:

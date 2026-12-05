@@ -40,10 +40,6 @@ private:
             if(!skinId) {
                 return;
             }
-            else if(skinId == "config") {
-                ZFStyleLoad(pathInfo->zfv);
-                return;
-            }
             zfautoT<ZFAppSkinData> data;
             for(zfindex i = 0; i < dataList->count(); ++i) {
                 ZFAppSkinData *tmp = dataList->get(i);

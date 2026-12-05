@@ -18,8 +18,8 @@ ZFPROTOCOL_INTERFACE_BEGIN(ZFLIB_ZFUIKit, ZFEnvInfo_deviceUIInfo)
 ZFPROTOCOL_INTERFACE_OPTIONAL
 public:
     /** @brief see #ZFEnvInfo::deviceUIType */
-    virtual ZFEnvDeviceUIType deviceUIType(ZF_IN_OPT ZFEnvDeviceUIType defaultValue = v_ZFEnvDeviceUIType::e_Desktop) {
-        return defaultValue;
+    virtual ZFEnvDeviceUIType deviceUIType(void) {
+        return v_ZFEnvDeviceUIType::e_Unknown;
     }
 ZFPROTOCOL_INTERFACE_END(ZFEnvInfo_deviceUIInfo)
 

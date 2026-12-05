@@ -53,6 +53,7 @@ protected:
  *             ...
  *         </ZFStyleList>
  *       @endcode
+ *     -  `langId` recommended to follow the rules of #ZFEnvInfo::localeLangId
  * -# #ZFStyleLoadAsync would be called to load the lang files
  *
  * typical usage:
