@@ -23,7 +23,7 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  * -  #ZFSourceCodeMap::attachClass
  * -  #ZFSourceCodeMap::attachMethod
  * -  #ZFSourceCodeMap::checkNamespace
- * -  #ZFSourceCodeMap::checkClas
+ * -  #ZFSourceCodeMap::checkClass
  * -  #ZFSourceCodeMap::checkMethod
  */
 ZF_NAMESPACE_BEGIN_REGISTER(ZFSourceCodeMap, ZF_NAMESPACE_GLOBAL)
