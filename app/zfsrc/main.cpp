@@ -17,15 +17,6 @@ static zfauto _ZFP_ZFFramework_test_containerViewPrepare(void);
 static void _ZFP_ZFFramework_test_prepareTestCase(ZF_IN ZFUIView *containerView);
 
 ZFMAIN_ENTRY() {
-    ZFLogTrim("zfzfzf: %s", sizeof(ZFObject));
-    ZFLogTrim("zfzfzf: %s", sizeof(ZFSerializable));
-    ZFLogTrim("zfzfzf: %s", sizeof(ZFStyleable));
-    ZFLogTrim("zfzfzf: %s", sizeof(ZFTypeIdWrapper));
-    ZFLogTrim("zfzfzf: %s", sizeof(v_zfuint));
-    ZFLogTrim("zfzfzf: %s", sizeof(v_zfindex));
-    zfobj<v_zfuint> t;
-    t->objectTag("zfzfzf");
-    return;
     ZFLISTENER(onLoad) {
         {
             ZFPathInfo custom;
