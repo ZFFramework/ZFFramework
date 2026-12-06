@@ -176,7 +176,7 @@ ZFMETHOD_DEFINE_2(ZFArray, zfindex, findReversely
 }
 ZFMETHOD_DEFINE_2(ZFArray, void, add
         , ZFMP_IN(ZFObject *, obj)
-        , ZFMP_IN(zfindex, indexAddTo)
+        , ZFMP_IN_OPT(zfindex, indexAddTo, zfindexMax())
         ) {
     if(indexAddTo == zfindexMax()) {
         indexAddTo = this->count();
@@ -187,13 +187,6 @@ ZFMETHOD_DEFINE_2(ZFArray, void, add
     ZFCoreAssertWithMessage(obj != zfnull, "insert null object");
     zfobjRetain(obj);
     d->data.insert(d->data.begin() + indexAddTo, obj);
-}
-ZFMETHOD_DEFINE_1(ZFArray, void, add
-        , ZFMP_IN(ZFObject *, obj)
-        ) {
-    ZFCoreAssertWithMessage(obj != zfnull, "insert null object");
-    zfobjRetain(obj);
-    d->data.push_back(obj);
 }
 ZFMETHOD_DEFINE_1(ZFArray, void, addFrom
         , ZFMP_IN(ZFContainer *, another)

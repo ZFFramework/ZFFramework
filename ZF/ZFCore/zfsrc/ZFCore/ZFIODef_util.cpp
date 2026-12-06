@@ -538,8 +538,8 @@ static zfbool _ZFP_ZFIOCopy_copyDir(
     ZFPathInfo srcDir(srcPath.pathType(), zfnull);
     ZFPathInfo dstDir(dstPath.pathType(), zfnull);
     while(!stacksDirSrc.isEmpty()) {
-        srcDir.pathData(stacksDirSrc.removeLastAndGet());
-        dstDir.pathData(stacksDirDst.removeLastAndGet());
+        srcDir.pathData(ZFCoreArrayRemoveLastAndGet(stacksDirSrc));
+        dstDir.pathData(ZFCoreArrayRemoveLastAndGet(stacksDirDst));
 
         if(!dstImpl->ioPathCreate(dstDir.pathData(), zftrue)) {
             return zffalse;

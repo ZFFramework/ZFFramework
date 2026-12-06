@@ -24,7 +24,7 @@ ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFThread_allThreadCleanup, ZFLevelZFFramew
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFThread_allThreadCleanup) {
     ZFCoreMutexLock();
     while(!_ZFP_ZFThread_allThread.isEmpty()) {
-        ZFThread *zfThread = _ZFP_ZFThread_allThread.getLast();
+        ZFThread *zfThread = ZFCoreArrayGetLast(_ZFP_ZFThread_allThread);
         zfobjReleaseInScope(zfobjRetain(zfThread));
         ZFCoreAssert(zfThread->threadStarted());
         ZFCoreMutexUnlock();
@@ -178,7 +178,7 @@ ZFMETHOD_DEFINE_1(ZFThread, void, nativeThreadUnregister
 
     ZFCoreMutexLocker();
     zfThread->threadOnUnregister();
-    _ZFP_ZFThread_allThread.removeElement(zfThread);
+    ZFCoreArrayRemoveElement(_ZFP_ZFThread_allThread, zfThread);
     ZFPROTOCOL_ACCESS(ZFThread)->nativeThreadUnregister(token);
     zfunsafe_zfobjRelease(zfThread);
 }
@@ -542,7 +542,7 @@ void _ZFP_ZFThreadPrivate::threadCallback(
 
     ZFCoreMutexLock();
     zfThread->threadOnUnregister();
-    _ZFP_ZFThread_allThread.removeElement(zfThread);
+    ZFCoreArrayRemoveElement(_ZFP_ZFThread_allThread, zfThread);
     ZFPROTOCOL_ACCESS(ZFThread)->nativeThreadUnregister(nativeThreadToken);
     d->runningFlag = zffalse;
     d->startFlag = zffalse;

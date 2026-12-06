@@ -148,7 +148,7 @@ ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFUIOnScreenKeyboardAutoResizeAutoStop, ZF
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFUIOnScreenKeyboardAutoResizeAutoStop) {
     ZF_GLOBAL_INITIALIZER_CLASS(ZFUIOnScreenKeyboardAutoResizeDataHolder) *d = ZF_GLOBAL_INITIALIZER_INSTANCE(ZFUIOnScreenKeyboardAutoResizeDataHolder);
     while(!d->windowList.isEmpty()) {
-        d->windowList.getLast()->objectTagRemove(_ZFP_I_ZFUIOnScreenKeyboardAutoResizeTaskData::ClassData()->classNameFull());
+        ZFCoreArrayGetLast(d->windowList)->objectTagRemove(_ZFP_I_ZFUIOnScreenKeyboardAutoResizeTaskData::ClassData()->classNameFull());
     }
 }
 ZF_GLOBAL_INITIALIZER_END(ZFUIOnScreenKeyboardAutoResizeAutoStop)
@@ -243,7 +243,7 @@ static void _ZFP_ZFUIOnScreenKeyboardAutoResize_doStop(
         window->layoutParam()->margin(taskData->marginSaved);
     }
 
-    d->windowList.removeElement(window);
+    ZFCoreArrayRemoveElement(d->windowList, window);
     if(d->windowList.isEmpty()) {
         ZFGlobalObserver().observerRemove(ZFUIOnScreenKeyboardState::E_KeyboardStateOnUpdate(), taskData->onScreenKeyboardStateOnUpdateListener);
     }

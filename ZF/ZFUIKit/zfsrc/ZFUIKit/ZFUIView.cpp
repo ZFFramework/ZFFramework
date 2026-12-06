@@ -1329,7 +1329,7 @@ ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFUIViewNativeViewCache, ZFLevelZFFramewor
 }
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFUIViewNativeViewCache) {
     while(!this->nativeViewCache.isEmpty()) {
-        ZFPROTOCOL_ACCESS(ZFUIView)->nativeViewDestroy(this->nativeViewCache.removeLastAndGet());
+        ZFPROTOCOL_ACCESS(ZFUIView)->nativeViewDestroy(ZFCoreArrayRemoveLastAndGet(this->nativeViewCache));
     }
 }
 ZFCoreArray<void *> nativeViewCache;
@@ -1350,7 +1350,7 @@ void ZFUIView::objectOnInit(void) {
             d->nativeView = ZFPROTOCOL_ACCESS(ZFUIView)->nativeViewCreate(this);
         }
         else {
-            d->nativeView = nativeViewCache.removeLastAndGet();
+            d->nativeView = ZFCoreArrayRemoveLastAndGet(nativeViewCache);
             ZFPROTOCOL_ACCESS(ZFUIView)->nativeViewCacheOnRestore(this, d->nativeView);
         }
     }

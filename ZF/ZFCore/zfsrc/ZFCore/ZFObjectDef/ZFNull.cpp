@@ -4,8 +4,8 @@
 ZF_NAMESPACE_GLOBAL_BEGIN
 
 /** @brief see #ZFNull */
-zfclass ZFNullObject : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFNullObject, ZFStyle)
+zfclass ZFNullObject : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFNullObject, ZFStyleable)
 
 public:
     zfoverride

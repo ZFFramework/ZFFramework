@@ -160,8 +160,8 @@ zfclassFwd _ZFP_I_ZFSerializablePropertyTypeHolder;
  * you may supply your custom constructor,
  * see #ZFSerializableKeyword_serializableNewInstance
  */
-zfinterface ZFLIB_ZFCore ZFSerializable : zfextend ZFInterface {
-    ZFINTERFACE_DECLARE(ZFSerializable, ZFInterface)
+zfclass ZFLIB_ZFCore ZFSerializable : zfextend ZFObject {
+    ZFOBJECT_DECLARE(ZFSerializable, ZFObject)
 
 public:
     /**

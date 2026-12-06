@@ -41,8 +41,8 @@ zfclassFwd _ZFP_ZFStyleListPrivate;
 /**
  * @brief see #ZFStyleLoad
  */
-zfclass ZFLIB_ZFCore ZFStyleList : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFStyleList, ZFStyle)
+zfclass ZFLIB_ZFCore ZFStyleList : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFStyleList, ZFStyleable)
 
 public:
     /** @brief style count */

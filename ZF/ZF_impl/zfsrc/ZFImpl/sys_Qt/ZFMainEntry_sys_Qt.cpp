@@ -108,7 +108,7 @@ void ZFImpl_sys_Qt_BaseLayout::childRemove(ZF_IN QGraphicsWidget *item) {
     }
 }
 void ZFImpl_sys_Qt_BaseLayout::childRemoveAt(ZF_IN zfindex index) {
-    QGraphicsWidget *item = this->children.removeAndGet(index);
+    QGraphicsWidget *item = ZFCoreArrayRemoveAndGet(this->children, index);
     if(item->scene() != NULL) {
         item->scene()->removeItem(item);
     }

@@ -36,7 +36,7 @@ ZF_GLOBAL_INITIALIZER_DESTROY(ZFTimerList) {
     ZFCoreMutexLock();
     ZFCoreArray<ZFTimer *> &d = _ZFP_ZFTimerList();
     while(!d.isEmpty()) {
-        zfautoT<ZFTimer> timer = d.removeLastAndGet();
+        zfautoT<ZFTimer> timer = ZFCoreArrayRemoveLastAndGet(d);
         ZFCoreMutexUnlock();
         timer->stop();
         ZFCoreMutexLock();
@@ -102,7 +102,7 @@ ZFMETHOD_DEFINE_0(ZFTimer, void, stop) {
         ZFPROTOCOL_ACCESS(ZFTimer)->stop(this);
 
         ZFCoreMutexLock();
-        _ZFP_ZFTimerList().removeElement(this);
+        ZFCoreArrayRemoveElement(_ZFP_ZFTimerList(), this);
         ZFCoreMutexUnlock();
         this->timerOnStop();
         if(d->timerThreadToken != zfnull) {

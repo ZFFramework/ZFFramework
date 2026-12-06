@@ -395,7 +395,7 @@ ZFMETHOD_DEFINE_1(ZFUIImage, void, imageStateDetach
         , ZFMP_IN(const ZFListener &, callback)
         ) {
     if(!d->imageStateObservers.isEmpty()) {
-        d->imageStateObservers.removeElement(callback);
+        ZFCoreArrayRemoveElement(d->imageStateObservers, callback);
         if(d->imageStateObservers.isEmpty()) {
             d->imageStateImpl.execute(ZFArgs()
                     .sender(this)

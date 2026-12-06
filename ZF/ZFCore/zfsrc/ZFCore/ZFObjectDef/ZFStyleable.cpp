@@ -158,7 +158,7 @@ zfbool ZFStyleable::progressableUpdate(
 }
 
 // ============================================================
-ZFOBJECT_REGISTER(ZFStyle)
+ZFOBJECT_REGISTER(ZFStyleable)
 
 // ============================================================
 ZF_STATIC_INITIALIZER_INIT(ZFStyleableDefaultStyleDataHolder) {
@@ -196,7 +196,7 @@ public:
             ->objectTag(_ZFP_I_ZFStyleDefaultApplyAutoCopyTaskData::ClassData()->classNameFull());
         ZFCoreAssert(taskData != zfnull);
 
-        taskData->styles.removeElement(zfargs.sender());
+        ZFCoreArrayRemoveElement(taskData->styles, zfargs.sender());
 
         if(taskData->styles.isEmpty()) {
             defaultStyle->objectTagRemove(_ZFP_I_ZFStyleDefaultApplyAutoCopyTaskData::ClassData()->classNameFull());

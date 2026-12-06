@@ -41,8 +41,8 @@ zfclassFwd _ZFP_ZFUIButtonGroupPrivate;
  * a button group is simply a abstract button manager,
  * you need to add buttons to both button group and view tree
  */
-zfclass ZFLIB_ZFUIWidget ZFUIButtonGroup : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFUIButtonGroup, ZFStyle)
+zfclass ZFLIB_ZFUIWidget ZFUIButtonGroup : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFUIButtonGroup, ZFStyleable)
 
 public:
     // ============================================================

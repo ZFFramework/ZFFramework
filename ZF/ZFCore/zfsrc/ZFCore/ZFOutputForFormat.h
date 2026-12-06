@@ -38,7 +38,7 @@ ZFENUM_REG(ZFLIB_ZFCore, ZFOutputFormatStep)
 
 // ============================================================
 /** @brief see #ZFOutputForFormat */
-zfabstract ZFLIB_ZFCore ZFOutputFormat : zfextend ZFStyle {
+zfabstract ZFLIB_ZFCore ZFOutputFormat : zfextend ZFStyleable {
     ZFINTERFACE_DECLARE(ZFOutputFormat, ZFInterface)
 
 public:

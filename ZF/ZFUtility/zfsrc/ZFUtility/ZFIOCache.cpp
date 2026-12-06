@@ -130,7 +130,7 @@ public:
         if(_localCacheCallback) {
             ZFCoreMutexLocker();
             ZF_GLOBAL_INITIALIZER_CLASS(ZFIOCacheLoadTaskMap) *d = ZF_GLOBAL_INITIALIZER_INSTANCE(ZFIOCacheLoadTaskMap);
-            d->localCacheCallback.removeElement(_localCacheCallback);
+            ZFCoreArrayRemoveElement(d->localCacheCallback, _localCacheCallback);
             _localCacheCallback = zfnull;
         }
 
@@ -270,7 +270,7 @@ public:
             cacheData.cacheTime = curTime;
             d->localCacheList.add(cacheData);
             while(d->localCacheList.count() > ZFIOCache::instance()->localCacheMaxSize()) {
-                _ZFP_ZFIOCacheData toRemove = d->localCacheList.removeAndGet(0);
+                _ZFP_ZFIOCacheData toRemove = ZFCoreArrayRemoveAndGet(d->localCacheList, 0);
                 ZFCoreMutexUnlock();
                 ZFIORemove(toRemove.pathInfo);
                 ZFCoreMutexLock();
@@ -310,7 +310,7 @@ public:
     zfoverride
     virtual void stop(void) {
         if(this->owner) {
-            this->owner->callbackList.removeElement(this->callback);
+            ZFCoreArrayRemoveElement(this->owner->callbackList, this->callback);
         }
         this->owner = zfnull;
         this->callback = zfnull;

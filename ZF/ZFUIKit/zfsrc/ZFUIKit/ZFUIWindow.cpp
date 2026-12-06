@@ -151,7 +151,7 @@ ZFMETHOD_DEFINE_0(ZFUIWindow, void, hide) {
     zfobjReleaseInScope(zfobjRetain(this));
     ZFUIRootView *rootView = this->parent();
     if(rootView != zfnull) {
-        rootView->_ZFP_ZFUIRootView_windowList.removeElement(this);
+        ZFCoreArrayRemoveElement(rootView->_ZFP_ZFUIRootView_windowList, this);
     }
     d->windowRemoveOverrideFlag = zftrue;
     this->removeFromParent();

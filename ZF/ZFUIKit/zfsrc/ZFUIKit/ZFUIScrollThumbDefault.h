@@ -16,8 +16,8 @@ zfclassFwd _ZFP_ZFUIScrollThumbDefaultPrivate;
 /**
  * @brief default scroll thumb for #ZFUIScroller
  */
-zfclass ZFLIB_ZFUIKit ZFUIScrollThumbDefault : zfextend ZFStyle, zfimplement ZFUIScrollThumb {
-    ZFOBJECT_DECLARE(ZFUIScrollThumbDefault, ZFStyle)
+zfclass ZFLIB_ZFUIKit ZFUIScrollThumbDefault : zfextend ZFStyleable, zfimplement ZFUIScrollThumb {
+    ZFOBJECT_DECLARE(ZFUIScrollThumbDefault, ZFStyleable)
     ZFIMPLEMENT_DECLARE(ZFUIScrollThumb)
     ZFSTYLE_DEFAULT_DECLARE(ZFUIScrollThumbDefault)
 

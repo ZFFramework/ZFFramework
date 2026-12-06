@@ -30,8 +30,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  *   />
  * @endcode
  */
-zfabstract ZFLIB_ZFCore ZFTypeIdWrapper : zfextend ZFStyle {
-    ZFOBJECT_DECLARE_ABSTRACT(ZFTypeIdWrapper, ZFStyle)
+zfabstract ZFLIB_ZFCore ZFTypeIdWrapper : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE_ABSTRACT(ZFTypeIdWrapper, ZFStyleable)
 
 public:
     /**

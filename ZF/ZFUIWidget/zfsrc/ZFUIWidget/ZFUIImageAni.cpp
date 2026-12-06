@@ -45,7 +45,7 @@ protected:
     zfoverride
     virtual void objectOnDeallocPrepare(void) {
         if(this->data) {
-            this->data->taskList.removeElement(this);
+            ZFCoreArrayRemoveElement(this->data->taskList, this);
         }
         zfsuper::objectOnDeallocPrepare();
     }

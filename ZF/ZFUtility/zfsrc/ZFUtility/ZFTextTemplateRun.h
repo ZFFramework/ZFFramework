@@ -26,8 +26,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  * if file content not filtered,
  * the content would be applied with #ZFTextTemplateApply
  */
-zfclass ZFLIB_ZFUtility ZFTextTemplateRunFilter : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFTextTemplateRunFilter, ZFStyle)
+zfclass ZFLIB_ZFUtility ZFTextTemplateRunFilter : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFTextTemplateRunFilter, ZFStyleable)
     ZFOBJECT_SINGLETON_DECLARE(ZFTextTemplateRunFilter, instance)
 public:
     /** @brief see #ZFTextTemplateRunFilter, array of #ZFRegExp */

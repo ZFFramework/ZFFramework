@@ -30,7 +30,7 @@ ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFImpl_ZFLua_debug_autoOutputError, ZFLeve
     ZFLuaErrorCallbacks().add(this->debugCallback);
 }
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFImpl_ZFLua_debug_autoOutputError) {
-    ZFLuaErrorCallbacks().removeElement(this->debugCallback);
+    ZFCoreArrayRemoveElement(ZFLuaErrorCallbacks(), this->debugCallback);
 }
 ZFOutput debugCallback;
 ZF_GLOBAL_INITIALIZER_END(ZFImpl_ZFLua_debug_autoOutputError)

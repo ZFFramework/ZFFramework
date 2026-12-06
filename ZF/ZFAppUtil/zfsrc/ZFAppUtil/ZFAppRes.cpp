@@ -50,8 +50,8 @@ ZFMETHOD_DEFINE_2(ZFAppRes, ZFPathInfo, pathInfoForPackage
 // ============================================================
 static void _ZFP_ZFAppRes_localStateSave(void);
 
-zfclass _ZFP_I_ZFAppResData : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(_ZFP_I_ZFAppResData, ZFStyle)
+zfclass _ZFP_I_ZFAppResData : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(_ZFP_I_ZFAppResData, ZFStyleable)
 public:
     ZFPROPERTY_ASSIGN(zfstring, moduleName)
     ZFPROPERTY_ASSIGN(ZFCoreArray<ZFPathInfo>, packageSrcList)

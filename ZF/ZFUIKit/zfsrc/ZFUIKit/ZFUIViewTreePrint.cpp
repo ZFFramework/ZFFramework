@@ -64,7 +64,7 @@ ZFMETHOD_FUNC_DEFINE_2(void, ZFUIViewTreePrint
 
     outputCallback.execute("========================= view tree ========================\n");
     do {
-        _ZFP_ZFUIViewTreePrintPrintData printData = printDatas.removeLastAndGet();
+        _ZFP_ZFUIViewTreePrintPrintData printData = ZFCoreArrayRemoveLastAndGet(printDatas);
 
         // all children
         ZFCoreArray<zfautoT<ZFUIView> > implViews = printData.view->internalImplViewArray();

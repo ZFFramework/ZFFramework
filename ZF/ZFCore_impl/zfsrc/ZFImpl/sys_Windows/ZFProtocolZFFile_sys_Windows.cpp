@@ -414,8 +414,8 @@ private:
         stacksDirDst.add(dstPath);
 
         while(stacksDirSrc.count() > 0) {
-            zfstring srcDir = stacksDirSrc.removeLastAndGet();
-            zfstring dstDir = stacksDirDst.removeLastAndGet();
+            zfstring srcDir = ZFCoreArrayRemoveLastAndGet(stacksDirSrc);
+            zfstring dstDir = ZFCoreArrayRemoveLastAndGet(stacksDirDst);
 
             if(!this->makePath(dstDir)) {
                 return zffalse;
@@ -474,7 +474,7 @@ private:
 
         // delete all child files
         while(dirsToCheck.count() > 0) {
-            zfstring dirPath = dirsToCheck.removeLastAndGet();
+            zfstring dirPath = ZFCoreArrayRemoveLastAndGet(dirsToCheck);
             emptyDirsToDel.add(dirPath);
 
             if(isForce) {
@@ -505,7 +505,7 @@ private:
 
         // delete all empty dir
         while(emptyDirsToDel.count() > 0) {
-            zfstring pathTmp = emptyDirsToDel.removeLastAndGet();
+            zfstring pathTmp = ZFCoreArrayRemoveLastAndGet(emptyDirsToDel);
             if(RemoveDirectoryW(zfstringToUTF16(pathTmp).cString()) == 0) {
                 return zffalse;
             }

@@ -586,8 +586,8 @@ void _ZFP_ZFUIAutoLayoutPrivate::layoutChildByChain(
     ZFUIAutoLayoutPos posTail = xAxis ? v_ZFUIAutoLayoutPos::e_Right : v_ZFUIAutoLayoutPos::e_Bottom;
     zffloat head = 0;
     zffloat tail = 0;
-    this->calcChildHead(parent, ruleStack, level, parentWidth, parentHeight, parent->childAt(chain.getFirst()), posHead, head, measureMode, xAxis);
-    this->calcChildTail(parent, ruleStack, level, parentWidth, parentHeight, parent->childAt(chain.getLast()), posTail, tail, measureMode, xAxis);
+    this->calcChildHead(parent, ruleStack, level, parentWidth, parentHeight, parent->childAt(ZFCoreArrayGetFirst(chain)), posHead, head, measureMode, xAxis);
+    this->calcChildTail(parent, ruleStack, level, parentWidth, parentHeight, parent->childAt(ZFCoreArrayGetLast(chain)), posTail, tail, measureMode, xAxis);
 
     zffloat fixedSize = 0;
     zffloat *childSizeCache = (zffloat *)zfpoolMalloc(sizeof(zffloat) * parent->childCount());

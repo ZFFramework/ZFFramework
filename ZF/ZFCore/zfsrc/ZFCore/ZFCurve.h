@@ -15,8 +15,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  * you may supply a subclass to achieve custom curve,
  * but must make sure it is serializable and copyable
  */
-zfabstract ZFLIB_ZFCore ZFCurve : zfextend ZFStyle {
-    ZFOBJECT_DECLARE_ABSTRACT(ZFCurve, ZFStyle)
+zfabstract ZFLIB_ZFCore ZFCurve : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE_ABSTRACT(ZFCurve, ZFStyleable)
 
 public:
     /**

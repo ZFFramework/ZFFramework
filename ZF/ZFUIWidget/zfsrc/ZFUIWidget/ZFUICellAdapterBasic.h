@@ -55,8 +55,8 @@ public:
  *   end);
  * @endcode
  */
-zfclass ZFLIB_ZFUIWidget ZFUICellAdapterBasic : zfextend ZFStyle, zfimplement ZFUICellAdapter {
-    ZFOBJECT_DECLARE(ZFUICellAdapterBasic, ZFStyle)
+zfclass ZFLIB_ZFUIWidget ZFUICellAdapterBasic : zfextend ZFStyleable, zfimplement ZFUICellAdapter {
+    ZFOBJECT_DECLARE(ZFUICellAdapterBasic, ZFStyleable)
     ZFIMPLEMENT_DECLARE(ZFUICellAdapter)
 
 public:

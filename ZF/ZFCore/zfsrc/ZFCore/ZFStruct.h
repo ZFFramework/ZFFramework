@@ -34,8 +34,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  *   --                 value1
  * @endcode
  */
-zfclass ZFLIB_ZFCore ZFStruct : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFStruct, ZFStyle)
+zfclass ZFLIB_ZFCore ZFStruct : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFStruct, ZFStyleable)
 
 protected:
     zfoverride

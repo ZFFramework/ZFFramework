@@ -33,7 +33,7 @@ protected:
     zfoverride
     virtual void objectOnDeallocPrepare(void) {
         if(this->owner && this->data) {
-            this->data->ownerList.removeElement(this->owner);
+            ZFCoreArrayRemoveElement(this->data->ownerList, this->owner);
         }
         zfsuper::objectOnDeallocPrepare();
     }

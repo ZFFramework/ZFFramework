@@ -334,29 +334,17 @@ public:
         this->zfv->resize(count);
         return zftrue;
     }
-    void add(ZF_IN ZFObject *e) {
-        zfauto t = _ZFP_elementTypeCheck(e);
-        if(!t) {
-            return;
-        }
-        void *v = this->elementType->genericAccess(t);
-        ZFCoreAssertWithMessageTrim(v != zfnull
-                , "add with different element type, desired: %s, got: %s"
-                , this->elementType ? this->elementType->typeId() : zfnull
-                , e ? e->classData()->classNameFull() : zfnull
-                );
-        this->zfv->genericAdd(v);
-        this->elementType->genericAccessFinish(t, v);
-    }
     void add(
             ZF_IN ZFObject *e
-            , ZF_IN zfindex index
+            , ZF_IN_OPT zfindex index = zfindexMax()
             ) {
         zfauto t = _ZFP_elementTypeCheck(e);
         if(!t) {
             return;
         }
-        ZFCoreAssertIndexRange(index, this->count() + 1);
+        if(index != zfindexMax()) {
+            ZFCoreAssertIndexRange(index, this->count() + 1);
+        }
         void *v = this->elementType->genericAccess(t);
         ZFCoreAssertWithMessageTrim(v != zfnull
                 , "add with different element type, desired: %s, got: %s"
@@ -436,18 +424,23 @@ public:
                 , this->elementType ? this->elementType->typeId() : zfnull
                 , e ? e->classData()->classNameFull() : zfnull
                 );
-        zfindex ret = this->zfv->genericRemoveElementAll(v);
+        zfindex ret = 0;
+        do {
+            zfindex index = this->zfv->genericFindReversely(v);
+            if(index != zfindexMax()) {
+                this->zfv->remove(index);
+                ++ret;
+            }
+            else {
+                break;
+            }
+        } while(zftrue);
         this->elementType->genericAccessFinish(t, v);
         return ret;
     }
-    void remove(ZF_IN zfindex index) {
-        if(this->zfv != zfnull) {
-            this->zfv->remove(index);
-        }
-    }
     void remove(
             ZF_IN zfindex index
-            , ZF_IN zfindex count
+            , ZF_IN_OPT zfindex count = 1
             ) {
         if(this->zfv != zfnull) {
             this->zfv->remove(index, count);
@@ -459,8 +452,8 @@ public:
         return t;
     }
     void removeFirst(void) {
-        if(this->zfv != zfnull) {
-            this->zfv->removeFirst();
+        if(this->zfv != zfnull && !this->zfv->isEmpty()) {
+            this->zfv->remove(0);
         }
     }
     zfauto removeFirstAndGet() {
@@ -469,8 +462,8 @@ public:
         return t;
     }
     void removeLast(void) {
-        if(this->zfv != zfnull) {
-            this->zfv->removeLast();
+        if(this->zfv != zfnull && !this->zfv->isEmpty()) {
+            this->zfv->remove(this->zfv->count() - 1);
         }
     }
     zfauto removeLastAndGet() {

@@ -3,10 +3,9 @@
  *
  * to make an object serializable is easy:
  * @code
- *   // extend from any ZFObject type, and implement from ZFSerializable
- *   zfclass MyObject : zfextend MyParent, zfimplement ZFSerializable {
+ *   // extend from any ZFSerializable type
+ *   zfclass MyObject : zfextend ZFSerializable {
  *       ZFOBJECT_DECLARE(MyObject, MyParent)
- *       ZFIMPLEMENT_DECLARE(ZFSerializable)
  *
  *       // normal property value would be serialized automatically
  *       ZFPROPERTY_ASSIGN(zfindex, myProperty)
@@ -34,9 +33,8 @@
  * if any of contents of your object can't be serialized automatically,
  * you may override some methods to supply your own serialize logic:
  * @code
- *   zfclass MyObject : zfextend ZFObject, zfimplement ZFSerializable {
- *       ZFOBJECT_DECLARE(MyObject, ZFObject)
- *       ZFIMPLEMENT_DECLARE(ZFSerializable)
+ *   zfclass MyObject : zfextend ZFSerializable {
+ *       ZFOBJECT_DECLARE(MyObject, ZFSerializable)
  *
  *   protected:
  *       virtual zfbool serializableOnSerializeFromData(

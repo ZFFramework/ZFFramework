@@ -68,7 +68,10 @@ private:
         zfautoT<ZFTimer> &timer = _timer();
         ZFCoreArray<ZFAudio *> &playing = _playing();
 
-        playing.removeElement(audio);
+        zfindex index = playing.find(audio);
+        if(index != zfindexMax()) {
+            playing.remove(index);
+        }
         if(playing.isEmpty()) {
             timer->stop();
             timer = zfnull;

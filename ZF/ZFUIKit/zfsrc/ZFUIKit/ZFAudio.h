@@ -22,8 +22,8 @@ zfclassFwd _ZFP_ZFAudioPrivate;
  *       />
  * @endcode
  */
-zfclass ZFLIB_ZFUIKit ZFAudio : zfextend ZFStyle, zfimplement ZFTaskId {
-    ZFOBJECT_DECLARE(ZFAudio, ZFStyle)
+zfclass ZFLIB_ZFUIKit ZFAudio : zfextend ZFStyleable, zfimplement ZFTaskId {
+    ZFOBJECT_DECLARE(ZFAudio, ZFStyleable)
     ZFIMPLEMENT_DECLARE(ZFTaskId)
 
 public:

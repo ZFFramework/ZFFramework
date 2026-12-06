@@ -77,14 +77,12 @@ public:
     union {
         T_Char *buf; // capacity >= _ZFP_ST_Normal
         const T_Char *ptr; // capacity = _ZFP_ST_Shared
-    } d;
+    };
 public:
-    _ZFP_zfstringD(void) : refCount(1), capacity(0), length(0), d() {
-        d.ptr = Empty();
-    }
+    _ZFP_zfstringD(void) : refCount(1), capacity(0), length(0), ptr(Empty()) {}
     ~_ZFP_zfstringD(void) {
         if(this->capacity >= 2 /* _ZFP_ST_Normal */) {
-            zfunsafe_zfpoolFree(this->d.buf);
+            zfunsafe_zfpoolFree(this->buf);
         }
     }
 public:
@@ -251,13 +249,13 @@ public:
             , ZF_IN T_Char c
             ) {
         _prepareWrite(this->length());
-        d->d.buf[pos] = c;
+        d->buf[pos] = c;
     }
     /**
      * @brief get char at index
      */
     inline T_Char get(ZF_IN zfindex pos) const {
-        return d->d.ptr[pos];
+        return d->ptr[pos];
     }
 
     /** @cond ZFPrivateDoc */
@@ -283,8 +281,8 @@ public:
     /** @brief append string */
     inline zft_zfstring<T_Char> &append(ZF_IN T_Char c) {
         _prepareWrite(d->length + 1);
-        d->d.buf[d->length] = c;
-        d->d.buf[++(d->length)] = '\0';
+        d->buf[d->length] = c;
+        d->buf[++(d->length)] = '\0';
         return *this;
     }
     /** @brief append string */
@@ -348,8 +346,8 @@ private:
             , ZF_IN zfindex len
             ) {
         _prepareWrite(d->length + len);
-        zfmemcpy(d->d.buf + d->length, s, len * sizeof(T_Char));
-        d->d.buf[d->length += (zfuint)len] = '\0';
+        zfmemcpy(d->buf + d->length, s, len * sizeof(T_Char));
+        d->buf[d->length += (zfuint)len] = '\0';
     }
 
 public:
@@ -399,8 +397,8 @@ public:
                 _capacityChange(len, zffalse);
             }
             d->length = (zfuint)len;
-            zfmemcpy(d->d.buf, s, len * sizeof(T_Char));
-            d->d.buf[len] = '\0';
+            zfmemcpy(d->buf, s, len * sizeof(T_Char));
+            d->buf[len] = '\0';
         }
         else {
             this->removeAll();
@@ -438,9 +436,9 @@ public:
                 zfindex lenTmp = this->length();
                 _prepareWrite(lenTmp + len);
                 d->length = (zfuint)(lenTmp + len);
-                zfmemmove(d->d.buf + insertAt + len, d->d.buf + insertAt, (lenTmp - insertAt) * sizeof(T_Char));
-                zfmemcpy(d->d.buf + insertAt, s, len * sizeof(T_Char));
-                d->d.buf[d->length] = '\0';
+                zfmemmove(d->buf + insertAt + len, d->buf + insertAt, (lenTmp - insertAt) * sizeof(T_Char));
+                zfmemcpy(d->buf + insertAt, s, len * sizeof(T_Char));
+                d->buf[d->length] = '\0';
             }
         }
         return *this;
@@ -479,10 +477,10 @@ public:
             else {
                 _prepareWrite(lenTmp);
             }
-            zfmemmove(d->d.buf + replacePos + len, d->d.buf + replacePos + replaceLen, (lenTmp - replacePos - replaceLen) * sizeof(T_Char));
-            zfmemcpy(d->d.buf + replacePos, s, len * sizeof(T_Char));
+            zfmemmove(d->buf + replacePos + len, d->buf + replacePos + replaceLen, (lenTmp - replacePos - replaceLen) * sizeof(T_Char));
+            zfmemcpy(d->buf + replacePos, s, len * sizeof(T_Char));
             d->length = (zfuint)(lenTmp + len - replaceLen);
-            d->d.buf[d->length] = '\0';
+            d->buf[d->length] = '\0';
         }
         return *this;
     }
@@ -492,7 +490,7 @@ public:
      * @brief access string value, see #shared
      */
     inline const T_Char *cString(void) const {
-        return d->d.ptr;
+        return d->ptr;
     }
     /** @brief length of the string */
     inline zfindex length(void) const {
@@ -552,9 +550,9 @@ public:
             }
             if(len > 0) {
                 _prepareWrite(lenTmp);
-                zfmemmove(d->d.buf + pos, d->d.buf + pos + len, (lenTmp - pos - len) * sizeof(T_Char));
+                zfmemmove(d->buf + pos, d->buf + pos + len, (lenTmp - pos - len) * sizeof(T_Char));
                 d->length -= (zfuint)len;
-                d->d.buf[d->length] = '\0';
+                d->buf[d->length] = '\0';
             }
         }
     }
@@ -571,11 +569,11 @@ public:
                     ++(d->refCount);
                 }
                 else if(d->capacity >= _ZFP_ST_Normal) {
-                    d->d.buf[0] = '\0';
+                    d->buf[0] = '\0';
                     d->length = 0;
                 }
                 else {
-                    d->d.ptr = _ZFP_zfstringD<T_Char>::Empty();
+                    d->ptr = _ZFP_zfstringD<T_Char>::Empty();
                     d->length = 0;
                 }
             }
@@ -610,7 +608,7 @@ public:
      * @brief return internal buffer
      */
     const void *buffer(void) const {
-        return d->d.ptr;
+        return d->ptr;
     }
 
     /**
@@ -620,12 +618,12 @@ public:
     void zfunsafe_bufferGiveUp(ZF_OUT void *&ret, ZF_OUT zfindex &length) {
         ZFCoreMutexLocker();
         _prepareWrite(this->length());
-        ret = (void *)d->d.buf;
+        ret = (void *)d->buf;
         length = d->length;
 
         d->capacity = 0;
         d->length = 0;
-        d->d.ptr = _ZFP_zfstringD<T_Char>::Empty();
+        d->ptr = _ZFP_zfstringD<T_Char>::Empty();
         zfunsafe_zfpoolDelete(d);
 
         d = _ZFP_Empty();
@@ -643,7 +641,7 @@ public:
      */
     T_Char *zfunsafe_buffer(void) {
         _prepareWrite(this->length());
-        return d->d.buf;
+        return d->buf;
     }
     /**
      * @brief directly modify the string's length
@@ -687,7 +685,7 @@ public:
             ) {
         ZFCoreMutexLocker();
         _ZFP_zfstringD<T_Char> *d = zfunsafe_zfpoolNew(_ZFP_zfstringD<T_Char>);
-        d->d.ptr = (const T_Char *)sLiteral;
+        d->ptr = (const T_Char *)sLiteral;
         d->length = (length != zfindexMax() ? (zfuint)length : (zfuint)_ZFP_zfstring_len((const T_Char *)sLiteral));
         d->capacity = _ZFP_ST_Shared;
         return zft_zfstring<T_Char>(d);
@@ -696,15 +694,15 @@ public:
     const zft_zfstring<T_Char> &sharedCopy(void) const {
         if(this->isShared()) {
             ZFCoreMutexLocker();
-            const T_Char *ptr = d->d.ptr;
+            const T_Char *ptr = d->ptr;
             {
                 zfindex capacity = d->length;
                 _capacityOptimize(capacity);
                 d->capacity = (zfuint)capacity;
             }
-            d->d.buf = (T_Char *)zfunsafe_zfpoolMalloc(d->capacity);
-            zfmemcpy(d->d.buf, ptr, d->length);
-            d->d.buf[d->length] = '\0';
+            d->buf = (T_Char *)zfunsafe_zfpoolMalloc(d->capacity);
+            zfmemcpy(d->buf, ptr, d->length);
+            d->buf[d->length] = '\0';
         }
         return *this;
     }
@@ -727,24 +725,24 @@ private:
         ZFCoreMutexLocker();
         if(d->refCount == 1) {
             if(d->capacity >= _ZFP_ST_Normal) {
-                T_Char *buf = (T_Char *)zfunsafe_zfpoolRealloc(d->d.buf, capacity * sizeof(T_Char));
+                T_Char *buf = (T_Char *)zfunsafe_zfpoolRealloc(d->buf, capacity * sizeof(T_Char));
                 if(buf == zfnull) {
                     return zffalse;
                 }
-                d->d.buf = buf;
+                d->buf = buf;
             }
             else {
-                const T_Char *ptr = d->d.ptr;
+                const T_Char *ptr = d->ptr;
                 T_Char *buf = (T_Char *)zfunsafe_zfpoolMalloc(capacity * sizeof(T_Char));
                 if(buf == zfnull) {
                     return zffalse;
                 }
-                d->d.buf = buf;
+                d->buf = buf;
                 if(ptr && keepContents) {
-                    zfmemcpy(d->d.buf, ptr, capacity * sizeof(T_Char));
+                    zfmemcpy(d->buf, ptr, capacity * sizeof(T_Char));
                 }
                 else {
-                    d->d.buf[0] = '\0';
+                    d->buf[0] = '\0';
                 }
             }
         }
@@ -756,13 +754,13 @@ private:
             _ZFP_zfstringD<T_Char> *dTmp = d;
             d = zfunsafe_zfpoolNew(_ZFP_zfstringD<T_Char>);
             d->length = dTmp->length;
-            d->d.buf = buf;
+            d->buf = buf;
             if(dTmp->length > 0 && keepContents) {
-                zfmemcpy(d->d.buf, dTmp->d.ptr, dTmp->length * sizeof(T_Char));
-                d->d.buf[dTmp->length] = '\0';
+                zfmemcpy(d->buf, dTmp->ptr, dTmp->length * sizeof(T_Char));
+                d->buf[dTmp->length] = '\0';
             }
             else {
-                d->d.buf[0] = '\0';
+                d->buf[0] = '\0';
             }
         }
         d->capacity = (zfuint)capacity;

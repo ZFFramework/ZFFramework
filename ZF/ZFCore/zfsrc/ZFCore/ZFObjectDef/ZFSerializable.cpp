@@ -44,6 +44,8 @@ public:
 
 // ============================================================
 // ZFSerializable
+ZFOBJECT_REGISTER(ZFSerializable)
+
 ZFEVENT_REGISTER(ZFSerializable, SerializeFromPrev)
 ZFEVENT_REGISTER(ZFSerializable, SerializeFromPost)
 ZFEVENT_REGISTER(ZFSerializable, SerializeToPrev)

@@ -236,7 +236,7 @@ public:
             this->scopeCheck_all();
         }
         while(!this->scopeList.isEmpty()) {
-            _ZFP_ZFDynamicRegScopeInfo *scope = this->scopeList.removeLastAndGet();
+            _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayRemoveLastAndGet(this->scopeList);
             zfpoolDelete(scope);
         }
     }
@@ -289,7 +289,7 @@ public:
             return zftrue;
         }
         else {
-            _ZFP_ZFDynamicRegScopeInfo *scope = this->scopeList.getLast();
+            _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayGetLast(this->scopeList);
             switch(scope->scopeType) {
                 case _ZFP_ZFDynamicRegScopeInfo::ScopeType_NS:
                     this->error(zfstr("%s not closed, have you forgot NSEnd?", scope->d.NS));
@@ -310,7 +310,7 @@ public:
             return zftrue;
         }
         else {
-            _ZFP_ZFDynamicRegScopeInfo *scope = this->scopeList.getLast();
+            _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayGetLast(this->scopeList);
             switch(scope->scopeType) {
                 case _ZFP_ZFDynamicRegScopeInfo::ScopeType_class:
                     this->error(zfstr("%s not closed, have you forgot classEnd?", scope->d.cls->classNameFull()));
@@ -328,7 +328,7 @@ public:
             return zftrue;
         }
         else {
-            _ZFP_ZFDynamicRegScopeInfo *scope = this->scopeList.getLast();
+            _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayGetLast(this->scopeList);
             switch(scope->scopeType) {
                 case _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum:
                     this->error(zfstr("%s not closed, have you forgot enumEnd?", scope->d.enumInfo->enumClassNameFull));
@@ -343,7 +343,7 @@ public:
             return zftrue;
         }
         else {
-            _ZFP_ZFDynamicRegScopeInfo *scope = this->scopeList.getLast();
+            _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayGetLast(this->scopeList);
             switch(scope->scopeType) {
                 case _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum:
                     this->error(zfstr("%s not closed, have you forgot enumEnd?", scope->d.enumInfo->enumClassNameFull));
@@ -363,7 +363,7 @@ public:
             this->allEventImpl = ZFCoreArray<ZFDynamicEventImplInfo>();
             for(zfindex i = allEventImpl.count() - 1; i != zfindexMax(); --i) {
                 _ZFP_ZFDynamicEventImplDetach(allEventImpl[i]);
-                g.allEventImpl.removeElement(allEventImpl[i]);
+                ZFCoreArrayRemoveElement(g.allEventImpl, allEventImpl[i]);
             }
         }
 
@@ -372,7 +372,7 @@ public:
             this->allEvent = ZFCoreArray<zfidentity>();
             for(zfindex i = allEvent.count() - 1; i != zfindexMax(); --i) {
                 ZFEventDynamicUnregister(allEvent[i]);
-                g.allEvent.removeElement(allEvent[i]);
+                ZFCoreArrayRemoveElement(g.allEvent, allEvent[i]);
             }
         }
 
@@ -381,7 +381,7 @@ public:
             this->allMethod = ZFCoreArray<const ZFMethod *>();
             for(zfindex i = allMethod.count() - 1; i != zfindexMax(); --i) {
                 ZFMethodDynamicUnregister(allMethod[i]);
-                g.allMethod.removeElement(allMethod[i]);
+                ZFCoreArrayRemoveElement(g.allMethod, allMethod[i]);
             }
         }
 
@@ -405,7 +405,7 @@ public:
             this->allProperty = ZFCoreArray<const ZFProperty *>();
             for(zfindex i = allProperty.count() - 1; i != zfindexMax(); --i) {
                 ZFPropertyDynamicUnregister(allProperty[i]);
-                g.allProperty.removeElement(allProperty[i]);
+                ZFCoreArrayRemoveElement(g.allProperty, allProperty[i]);
             }
         }
 
@@ -414,7 +414,7 @@ public:
             this->allEnum = ZFCoreArray<const ZFClass *>();
             for(zfindex i = allEnum.count() - 1; i != zfindexMax(); --i) {
                 ZFEnumDynamicUnregister(allEnum[i]);
-                g.allEnum.removeElement(allEnum[i]);
+                ZFCoreArrayRemoveElement(g.allEnum, allEnum[i]);
             }
         }
 
@@ -438,14 +438,14 @@ public:
             this->allClass = ZFCoreArray<const ZFClass *>();
             for(zfindex i = allClass.count() - 1; i != zfindexMax(); --i) {
                 ZFClassDynamicUnregister(allClass[i]);
-                g.allClass.removeElement(allClass[i]);
+                ZFCoreArrayRemoveElement(g.allClass, allClass[i]);
             }
         }
 
         this->errorOccurred = zffalse;
 
         while(!this->scopeList.isEmpty()) {
-            _ZFP_ZFDynamicRegScopeInfo *scope = this->scopeList.removeLastAndGet();
+            _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayRemoveLastAndGet(this->scopeList);
             zfpoolDelete(scope);
         }
     }
@@ -617,7 +617,7 @@ ZFDynamic &ZFDynamic::classBegin(
         ) {
     if(d->errorOccurred) {return *this;}
     if(!d->scopeCheck_class()) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     const ZFClass *cls = ZFClass::classForName(className, scopePrev ? scopePrev->scopeNS() : zfstring());
     if(cls != zfnull) {
         _ZFP_ZFDynamicRegScopeInfo *scope = zfpoolNew(_ZFP_ZFDynamicRegScopeInfo, _ZFP_ZFDynamicRegScopeInfo::ScopeType_class);
@@ -661,19 +661,19 @@ ZFDynamic &ZFDynamic::classBegin(ZF_IN const ZFClass *cls) {
 }
 ZFDynamic &ZFDynamic::classEnd(void) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error("no paired classBegin");
         return *this;
     }
-    d->scopeList.removeLast();
+    ZFCoreArrayRemoveLast(d->scopeList);
     zfpoolDelete(scope);
     return *this;
 }
 
 ZFDynamic &ZFDynamic::classImplement(ZF_IN const ZFClass *clsToImplement) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("have you forgot classBegin? while classImplement(%s)", clsToImplement));
         return *this;
@@ -699,7 +699,7 @@ ZFDynamic &ZFDynamic::classImplement(ZF_IN const ZFClass *clsToImplement) {
 
 ZFDynamic &ZFDynamic::classCanAllocPublic(ZF_IN zfbool value) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("have you forgot classBegin? while classCanAllocPublic(%s)", value));
         return *this;
@@ -759,7 +759,7 @@ ZFDynamic &ZFDynamic::onEvent(
         , ZF_IN_OPT ZFLevel level /* = ZFLevelAppNormal */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("have you forgot classBegin? while onEvent(%s, %s, %s)", eventId, callback, level));
         return *this;
@@ -821,7 +821,7 @@ ZFDynamic &ZFDynamic::onInit(
     if(d->errorOccurred) {return *this;}
     if(!d->scopeCheck_class()) {return *this;}
     if(mp.paramCount() == 0) {
-        _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.getLast();
+        _ZFP_ZFDynamicRegScopeInfo *scope = ZFCoreArrayGetLast(d->scopeList);
         d->error(zfstr("onInit(ZFMP) must have one or more init param, class: %s", scope->d.cls->classNameFull()));
         return *this;
     }
@@ -834,7 +834,7 @@ ZFDynamic &ZFDynamic::onInit(
         for(zfindex i = 0; i < mpFix.paramCount(); ++i) {
             if(!mpFix.paramNameAt(i) || mpFix.paramNameAt(i) == mpFix.paramTypeIdAt(i)) {
                 d->error(zfstr("onInit(ZFMP) init param must have proper param name, class: %s, param index: %s, type: %s"
-                            , d->scopeList.getLast()->d.cls->classNameFull()
+                            , ZFCoreArrayGetLast(d->scopeList)->d.cls->classNameFull()
                             , i
                             , mpFix.paramTypeIdAt(i)
                             ));
@@ -971,7 +971,7 @@ ZFDynamic &ZFDynamic::NSBegin(ZF_IN const zfstring &methodNamespace) {
         d->error("empty namespace or NSBegin on global namespace");
         return *this;
     }
-    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     _ZFP_ZFDynamicRegScopeInfo *scope = zfpoolNew(_ZFP_ZFDynamicRegScopeInfo, _ZFP_ZFDynamicRegScopeInfo::ScopeType_NS);
     d->scopeList.add(scope);
     if(scopePrev != zfnull) {
@@ -988,12 +988,12 @@ ZFDynamic &ZFDynamic::NSBegin(ZF_IN const zfstring &methodNamespace) {
 }
 ZFDynamic &ZFDynamic::NSEnd(void) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_NS) {
         d->error("no paired NSBegin");
     }
     else {
-        d->scopeList.removeLast();
+        ZFCoreArrayRemoveLast(d->scopeList);
         zfpoolDelete(scope);
     }
     return *this;
@@ -1003,7 +1003,7 @@ ZFDynamic &ZFDynamic::NSEnd(void) {
 ZFDynamic &ZFDynamic::enumBegin(ZF_IN const zfstring &enumClassName) {
     if(d->errorOccurred) {return *this;}
     if(!d->scopeCheck_enum()) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     _ZFP_ZFDynamicRegScopeInfo *scope = zfpoolNew(_ZFP_ZFDynamicRegScopeInfo, _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum);
     d->scopeList.add(scope);
     if(scopePrev != zfnull) {
@@ -1017,7 +1017,7 @@ ZFDynamic &ZFDynamic::enumBegin(ZF_IN const zfstring &enumClassName) {
 ZFDynamic &ZFDynamic::enumBeginFlags(ZF_IN const zfstring &enumClassName) {
     if(d->errorOccurred) {return *this;}
     if(!d->scopeCheck_enum()) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scopePrev = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     _ZFP_ZFDynamicRegScopeInfo *scope = zfpoolNew(_ZFP_ZFDynamicRegScopeInfo, _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum);
     d->scopeList.add(scope);
     if(scopePrev != zfnull) {
@@ -1033,7 +1033,7 @@ ZFDynamic &ZFDynamic::enumValue(
         , ZF_IN_OPT zfuint enumValue /* = ZFEnumInvalid() */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("have you forgot enumBegin? while enumValue(%s, %s)", enumName, enumValue));
         return *this;
@@ -1053,12 +1053,12 @@ ZFDynamic &ZFDynamic::enumValue(
 }
 ZFDynamic &ZFDynamic::enumEnd(ZF_IN_OPT zfuint enumDefault /* = ZFEnumInvalid() */) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error("have you forgot enumBegin?");
         return *this;
     }
-    d->scopeList.removeLast();
+    ZFCoreArrayRemoveLast(d->scopeList);
     zfcleanupInScope_1({
             zfpoolDelete(scope);
         }
@@ -1098,7 +1098,7 @@ static void _ZFP_ZFDynamicEventGI(ZF_IN_OUT const ZFArgs &zfargs) {
 }
 ZFDynamic &ZFDynamic::event(ZF_IN const zfstring &name) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull && scope->scopeType == _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("event() can not be called within enumBegin, enum: %s", scope->d.enumInfo->enumClassNameFull));
         return *this;
@@ -1172,7 +1172,7 @@ ZFDynamic &ZFDynamic::method(
                 , methodParam.paramDefaultValueCallbackAt(i)
                 );
     }
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull) {
         switch(scope->scopeType) {
             case _ZFP_ZFDynamicRegScopeInfo::ScopeType_NS:
@@ -1191,7 +1191,7 @@ ZFDynamic &ZFDynamic::method(
 
 ZFDynamic &ZFDynamic::method(ZF_IN const ZFMethodDynamicRegisterParam &param) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull && scope->scopeType == _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("method() can not be called within enumBegin, enum: %s, method: %s", scope->d.enumInfo->enumClassNameFull, param.methodName()));
         return *this;
@@ -1283,7 +1283,7 @@ static void _ZFP_ZFDynamicSingletonGI_setter(ZF_IN_OUT const ZFArgs &zfargs) {
 }
 ZFDynamic &ZFDynamic::singleton(ZF_IN_OPT const zfstring &methodName /* = zftext("instance") */) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error("singleton() can only be called within classBegin");
         return *this;
@@ -1348,7 +1348,7 @@ ZFDynamic &ZFDynamic::property(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("property() can only be called within classBegin, property: (%s)%s", propertyTypeId, propertyName));
         return *this;
@@ -1389,7 +1389,7 @@ ZFDynamic &ZFDynamic::property(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("property() can only be called within classBegin, property: (%s)%s", propertyClassOfRetainProperty->classNameFull(), propertyName));
         return *this;
@@ -1441,7 +1441,7 @@ ZFDynamic &ZFDynamic::propertyWithInit(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("propertyWithInit() can only be called within classBegin, property: (%s)%s", propertyTypeId, propertyName));
         return *this;
@@ -1471,7 +1471,7 @@ ZFDynamic &ZFDynamic::propertyWithInit(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("propertyWithInit() can only be called within classBegin, property: (%s)%s", propertyClassOfRetainProperty->classNameFull(), propertyName));
         return *this;
@@ -1495,7 +1495,7 @@ ZFDynamic &ZFDynamic::propertyWithInit(
 }
 ZFDynamic &ZFDynamic::property(ZF_IN const ZFPropertyDynamicRegisterParam &param) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("property() can only be called within classBegin, property: (%s)%s", param.propertyTypeId(), param.propertyName()));
         return *this;
@@ -1555,7 +1555,7 @@ ZFDynamic &ZFDynamic::propertyLifeCycle(
         , ZF_IN const ZFListener &callback
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope == zfnull || scope->scopeType != _ZFP_ZFDynamicRegScopeInfo::ScopeType_class) {
         d->error(zfstr("property life cycle can only be called within classBegin, property: %s", propertyName));
         return *this;
@@ -1606,7 +1606,7 @@ ZFDynamic &ZFDynamic::staticProperty(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull && scope->scopeType == _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("staticProperty can not be called within enumBegin, property: %s", propertyName));
         return *this;
@@ -1627,7 +1627,7 @@ ZFDynamic &ZFDynamic::staticProperty(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull && scope->scopeType == _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("staticProperty can not be called within enumBegin, property: %s", propertyName));
         return *this;
@@ -1757,7 +1757,7 @@ ZFDynamic &ZFDynamic::staticPropertyWithInit(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull && scope->scopeType == _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("staticProperty can not be called within enumBegin, property: %s", propertyName));
         return *this;
@@ -1778,7 +1778,7 @@ ZFDynamic &ZFDynamic::staticPropertyWithInit(
         , ZF_IN_OPT ZFMethodAccessType getterAccessType /* = ZFMethodAccessTypePublic */
         ) {
     if(d->errorOccurred) {return *this;}
-    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : d->scopeList.getLast();
+    _ZFP_ZFDynamicRegScopeInfo *scope = d->scopeList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->scopeList);
     if(scope != zfnull && scope->scopeType == _ZFP_ZFDynamicRegScopeInfo::ScopeType_enum) {
         d->error(zfstr("staticProperty can not be called within enumBegin, property: %s", propertyName));
         return *this;
@@ -1867,7 +1867,7 @@ ZFDynamic &ZFDynamic::staticPropertyWithInit(
 
 zfstring ZFDynamic::currentScope(void) const {
     if(!d->scopeList.isEmpty()) {
-        return d->scopeList.getLast()->scopeNS();
+        return ZFCoreArrayGetLast(d->scopeList)->scopeNS();
     }
     else {
         return zfnull;

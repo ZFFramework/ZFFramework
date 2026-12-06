@@ -2,9 +2,8 @@
 
 ZF_NAMESPACE_GLOBAL_BEGIN
 
-zfclass _ZFP_ZFUISerializePerformance_test_TestObject : zfextend ZFObject, zfimplement ZFSerializable {
-    ZFOBJECT_DECLARE(_ZFP_ZFUISerializePerformance_test_TestObject, ZFObject)
-    ZFIMPLEMENT_DECLARE(ZFSerializable)
+zfclass _ZFP_ZFUISerializePerformance_test_TestObject : zfextend ZFSerializable {
+    ZFOBJECT_DECLARE(_ZFP_ZFUISerializePerformance_test_TestObject, ZFSerializable)
 
     ZFPROPERTY_RETAIN(zfanyT<_ZFP_ZFUISerializePerformance_test_TestObject>, vObj)
 

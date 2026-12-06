@@ -14,7 +14,7 @@ ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFUIImageFromInputCacheHolder, ZFLevelZFFr
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFUIImageFromInputCacheHolder) {
     ZFCoreMutexLocker();
     while(!this->cache.isEmpty()) {
-        _ZFP_ZFUIImageFromInputCacheData cacheData = this->cache.removeFirstAndGet();
+        _ZFP_ZFUIImageFromInputCacheData cacheData = ZFCoreArrayRemoveFirstAndGet(this->cache);
         ZFPROTOCOL_ACCESS(ZFUIImage)->nativeImageRelease(cacheData.nativeImage);
     }
 }
@@ -33,7 +33,7 @@ static void *_ZFP_ZFUIImageFromInput(ZF_IN const ZFInput &input) {
         if(zfstringIsEqual(d->cache[i].inputId, input.callbackId())) {
             void *nativeImage = ZFPROTOCOL_ACCESS(ZFUIImage)->nativeImageRetain(d->cache[i].nativeImage);
             if(i != d->cache.count() - 1) {
-                d->cache.add(d->cache.removeAndGet(i));
+                d->cache.add(ZFCoreArrayRemoveAndGet(d->cache, i));
             }
             ZFCoreMutexUnlock();
             return nativeImage;
@@ -53,7 +53,7 @@ static void *_ZFP_ZFUIImageFromInput(ZF_IN const ZFInput &input) {
     d->cache.add(cacheData);
 
     while(d->cache.count() > 5) {
-        _ZFP_ZFUIImageFromInputCacheData cacheData = d->cache.removeFirstAndGet();
+        _ZFP_ZFUIImageFromInputCacheData cacheData = ZFCoreArrayRemoveFirstAndGet(d->cache);
         ZFPROTOCOL_ACCESS(ZFUIImage)->nativeImageRelease(cacheData.nativeImage);
     }
 

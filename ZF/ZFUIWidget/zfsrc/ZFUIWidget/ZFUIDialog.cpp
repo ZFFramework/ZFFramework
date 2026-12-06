@@ -449,7 +449,7 @@ void ZFUIDialog::objectOnInit(void) {
     _ZFP_ZFUIDialogAllDialog.add(this);
 }
 void ZFUIDialog::objectOnDealloc(void) {
-    _ZFP_ZFUIDialogAllDialog.removeElement(this);
+    ZFCoreArrayRemoveElement(_ZFP_ZFUIDialogAllDialog, this);
 
     zfobjRetainChange(d->windowAniShow, zfnull);
     zfobjRetainChange(d->windowAniHide, zfnull);

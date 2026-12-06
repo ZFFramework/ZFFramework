@@ -19,8 +19,8 @@ zfclassFwd _ZFP_ZFAnimationPrivate;
 /**
  * @brief base class of all animation
  */
-zfclass ZFLIB_ZFUtility ZFAnimation : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFAnimation, ZFStyle)
+zfclass ZFLIB_ZFUtility ZFAnimation : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFAnimation, ZFStyleable)
 
 public:
     // ============================================================

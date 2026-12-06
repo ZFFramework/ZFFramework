@@ -28,7 +28,7 @@ private:
         return ZFOutputDefault().execute(src, count);
     }
     static void _update(ZF_IN const ZFOutput &o) {
-        ZFDI_errorCallbacks().removeElement(o);
+        ZFCoreArrayRemoveElement(ZFDI_errorCallbacks(), o);
         if(ZFLogD()) {
             ZFDI_errorCallbacks().add(o);
         }

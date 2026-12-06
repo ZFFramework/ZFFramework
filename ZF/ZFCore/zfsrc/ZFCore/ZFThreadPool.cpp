@@ -274,7 +274,7 @@ ZFMETHOD_DEFINE_0(ZFThreadPool, void, removeAll) {
             ZFCoreMutexUnlock();
             break;
         }
-        zfautoT<ZFThread> runThread = d->threadPool.removeAndGet(0);
+        zfautoT<ZFThread> runThread = ZFCoreArrayRemoveAndGet(d->threadPool, 0);
         ZFCoreMutexUnlock();
 
         runThread->threadStop();

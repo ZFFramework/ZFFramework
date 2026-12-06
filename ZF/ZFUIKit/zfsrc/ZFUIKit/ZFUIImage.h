@@ -27,8 +27,8 @@ zfclassFwd _ZFP_ZFUIImagePrivate;
  *   </ZFUIImage>
  * @endcode
  */
-zffinal zfclass ZFLIB_ZFUIKit ZFUIImage : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFUIImage, ZFStyle)
+zffinal zfclass ZFLIB_ZFUIKit ZFUIImage : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFUIImage, ZFStyleable)
 
     /**
      * @brief see #ZFObject::observerNotify

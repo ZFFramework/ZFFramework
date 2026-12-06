@@ -85,7 +85,7 @@ public:
             return;
         }
 
-        const ZFClass *cls = this->testCases.removeLastAndGet();
+        const ZFClass *cls = ZFCoreArrayRemoveLastAndGet(this->testCases);
         this->testCaseRunning = ZFTestCaseRun(cls);
         if(this->testCaseRunning == zfnull) {
             this->testCaseRunNext();

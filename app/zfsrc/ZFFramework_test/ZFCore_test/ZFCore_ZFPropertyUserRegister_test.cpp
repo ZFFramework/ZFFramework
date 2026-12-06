@@ -5,9 +5,8 @@
 ZF_NAMESPACE_GLOBAL_BEGIN
 
 // ============================================================
-zfclass _ZFP_ZFCore_ZFPropertyUserRegister_test_Object : zfextend ZFObject, zfimplement ZFSerializable {
-    ZFOBJECT_DECLARE(_ZFP_ZFCore_ZFPropertyUserRegister_test_Object, ZFObject)
-    ZFIMPLEMENT_DECLARE(ZFSerializable)
+zfclass _ZFP_ZFCore_ZFPropertyUserRegister_test_Object : zfextend ZFSerializable {
+    ZFOBJECT_DECLARE(_ZFP_ZFCore_ZFPropertyUserRegister_test_Object, ZFSerializable)
 public:
     ZFPROPERTY_ASSIGN(zfindex, valueNormal)
 };

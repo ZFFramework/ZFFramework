@@ -13,8 +13,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
 /**
  * @brief basic updater that insert separator to list cell
  */
-zfclass ZFLIB_ZFUIWidget ZFUIListViewCellUpdater : zfextend ZFStyle, zfimplement ZFUICellUpdater {
-    ZFOBJECT_DECLARE(ZFUIListViewCellUpdater, ZFStyle)
+zfclass ZFLIB_ZFUIWidget ZFUIListViewCellUpdater : zfextend ZFStyleable, zfimplement ZFUICellUpdater {
+    ZFOBJECT_DECLARE(ZFUIListViewCellUpdater, ZFStyleable)
     ZFIMPLEMENT_DECLARE(ZFUICellUpdater)
 
 public:

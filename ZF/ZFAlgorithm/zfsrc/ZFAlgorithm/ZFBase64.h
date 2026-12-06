@@ -132,9 +132,8 @@ ZFMETHOD_FUNC_DECLARE_6(ZFLIB_ZFAlgorithm, zfbool, ZFBase64Decode
 /**
  * @brief util class to process base64
  */
-zfclass ZFLIB_ZFAlgorithm ZFBase64 : zfextend ZFObject, zfimplement ZFSerializable {
-    ZFOBJECT_DECLARE(ZFBase64, ZFObject)
-    ZFIMPLEMENT_DECLARE(ZFSerializable)
+zfclass ZFLIB_ZFAlgorithm ZFBase64 : zfextend ZFSerializable {
+    ZFOBJECT_DECLARE(ZFBase64, ZFSerializable)
 
 public:
     /** @brief see #ZFBase64Table */

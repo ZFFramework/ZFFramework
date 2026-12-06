@@ -2,9 +2,8 @@
 
 ZF_NAMESPACE_GLOBAL_BEGIN
 
-zfclass _ZFP_ZFCore_ZFSerializable_test_TestClass : zfextend ZFObject, zfimplement ZFSerializable {
-    ZFOBJECT_DECLARE(_ZFP_ZFCore_ZFSerializable_test_TestClass, ZFObject)
-    ZFIMPLEMENT_DECLARE(ZFSerializable)
+zfclass _ZFP_ZFCore_ZFSerializable_test_TestClass : zfextend ZFSerializable {
+    ZFOBJECT_DECLARE(_ZFP_ZFCore_ZFSerializable_test_TestClass, ZFSerializable)
 
 public:
     ZFPROPERTY_ASSIGN(zfstring, stringInParent)
@@ -23,9 +22,8 @@ zfclass _ZFP_ZFCore_ZFSerializable_test_TestClassChild : zfextend _ZFP_ZFCore_ZF
     ZFPROPERTY_ASSIGN(zfstring, stringInChild)
 };
 
-zfclass _ZFP_ZFCore_ZFSerializable_test_TestClassContainer : zfextend ZFObject, zfimplement ZFSerializable {
-    ZFOBJECT_DECLARE(_ZFP_ZFCore_ZFSerializable_test_TestClassContainer, ZFObject)
-    ZFIMPLEMENT_DECLARE(ZFSerializable)
+zfclass _ZFP_ZFCore_ZFSerializable_test_TestClassContainer : zfextend ZFSerializable {
+    ZFOBJECT_DECLARE(_ZFP_ZFCore_ZFSerializable_test_TestClassContainer, ZFSerializable)
 
 public:
     ZFPROPERTY_RETAIN(zfanyT<ZFObject>, serializableMember)

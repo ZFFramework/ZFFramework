@@ -73,10 +73,10 @@ zfbool ZFCoreDataPairSplitString(
                     break;
                 }
                 else {
-                    if(matchR != itemTokenMatch.getLast()) {
+                    if(matchR != ZFCoreArrayGetLast(itemTokenMatch)) {
                         return zffalse;
                     }
-                    itemTokenMatch.removeLast();
+                    ZFCoreArrayRemoveLast(itemTokenMatch);
                     pl = pr + 1;
                 }
             }

@@ -85,8 +85,8 @@ zfclassFwd _ZFP_ZFUIViewPrivate;
  * we also allow add ZFUIView to native view,
  * for how to, refer to #ZFUIRootWindow::nativeWindowEmbed
  */
-zfclass ZFLIB_ZFUIKit ZFUIView : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFUIView, ZFStyle)
+zfclass ZFLIB_ZFUIKit ZFUIView : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFUIView, ZFStyleable)
     ZFSTYLE_DEFAULT_DECLARE(ZFUIView)
 
 public:

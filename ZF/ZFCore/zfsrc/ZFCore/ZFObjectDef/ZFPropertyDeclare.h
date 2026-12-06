@@ -270,7 +270,7 @@ public:
 public:
     void Set(void) {
         if(!this->VA()) {
-            zfnewPlacement(&(_ZFP_v.v), T_Type);
+            zfnewPlacement(&(this->v), T_Type);
         }
     }
     void Set(ZF_IN ZFObject *obj) {
@@ -280,24 +280,21 @@ public:
             zfunsafe_zfobjRelease(old);
         }
         else {
-            zfnewPlacement(&(_ZFP_v.v), T_Type, zfcast(T_Type, zfunsafe_zfobjRetain(obj)));
+            zfnewPlacement(&(this->v), T_Type, zfcast(T_Type, zfunsafe_zfobjRetain(obj)));
         }
     }
     T_Type &Get(void) {
-        return *(T_Type *)_ZFP_v.v;
+        return *(T_Type *)this->v;
     }
     void Reset(void) {
         zfdeletePlacement(&(this->Get()));
-        _ZFP_v.a = _ZFP_PropInvalid;
+        this->a = _ZFP_PropInvalid;
     }
     zfbool VA(void) const { // ValueAccessed
-        return (_ZFP_v.a != _ZFP_PropInvalid);
+        return (this->a != _ZFP_PropInvalid);
     }
 public:
-    _ZFP_PropRVH(void)
-    {
-        _ZFP_v.a = _ZFP_PropInvalid;
-    }
+    _ZFP_PropRVH(void) : a(_ZFP_PropInvalid) {}
     ~_ZFP_PropRVH(void) {
         if(this->VA()) {
             zfunsafe_zfobjRelease(this->Get());
@@ -308,7 +305,7 @@ private:
     union {
         zfuint a;
         zfbyte v[sizeof(T_Type)];
-    } _ZFP_v;
+    };
 };
 template<typename T_Type>
 zfclassNotPOD _ZFP_PropAVH { // AssignValueHolder
@@ -324,7 +321,7 @@ public:
 public:
     void Set(void) {
         if(!this->VA()) {
-            zfnewPlacement(&(_ZFP_v.v), T_Type);
+            zfnewPlacement(&(this->v), T_Type);
         }
     }
     void Set(ZF_IN const T_Type &value) {
@@ -332,24 +329,21 @@ public:
             this->Get() = value;
         }
         else {
-            zfnewPlacement(&(_ZFP_v.v), T_Type, value);
+            zfnewPlacement(&(this->v), T_Type, value);
         }
     }
     T_Type &Get(void) {
-        return *(T_Type *)_ZFP_v.v;
+        return *(T_Type *)this->v;
     }
     void Reset(void) {
         zfdeletePlacement(&(this->Get()));
-        _ZFP_v.a = _ZFP_PropInvalid;
+        this->a = _ZFP_PropInvalid;
     }
     zfbool VA(void) const {
-        return (_ZFP_v.a != _ZFP_PropInvalid);
+        return (this->a != _ZFP_PropInvalid);
     }
 public:
-    _ZFP_PropAVH(void)
-    {
-        _ZFP_v.a = _ZFP_PropInvalid;
-    }
+    _ZFP_PropAVH(void) : a(_ZFP_PropInvalid) {}
     ~_ZFP_PropAVH(void) {
         if(this->VA()) {
             zfdeletePlacement(&(this->Get()));
@@ -359,7 +353,7 @@ private:
     union {
         zfuint a;
         zfbyte v[sizeof(T_Type)];
-    } _ZFP_v;
+    };
 };
 
 template<typename T_Type, int isZFObject = zftIsZFObject(typename zftTraits<T_Type>::TrType)>

@@ -35,7 +35,7 @@ ZFMETHOD_DEFINE_2(ZFStyleList, void, itemForKey
     for(zfindex i = 0; i < d->keyList.count(); ++i) {
         if(zfstringIsEqual(d->keyList[i], key)) {
             if(value == zfnull) {
-                zfobjRelease(d->valueList.removeAndGet(i));
+                zfobjRelease(ZFCoreArrayRemoveAndGet(d->valueList, i));
             }
             else {
                 zfobjRetainChange(d->valueList[i], value);

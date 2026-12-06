@@ -153,11 +153,11 @@ ZFMAIN_ENTRY() {
 
 ```lua
 ZFDynamic()
-    :classBegin('MyObj', 'ZFStyle')
+    :classBegin('MyObj', 'ZFStyleable')
     :property('zfstring', 'myProp')
     :classEnd()
 
-    :classBegin('MyContainer', 'ZFStyle')
+    :classBegin('MyContainer', 'ZFStyleable')
     :property('MyObj', 'myObj', MyObj())
     :property('ZFArray', 'myObjArr', ZFArray())
     :property('ZFMap', 'myObjMap', ZFMap())

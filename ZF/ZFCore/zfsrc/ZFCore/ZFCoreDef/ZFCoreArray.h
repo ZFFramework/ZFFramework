@@ -184,26 +184,10 @@ public:
     /**
      * @brief remove element at index with count, assert fail if out of range
      */
-    virtual void remove(ZF_IN zfindex index) zfpurevirtual;
-    /**
-     * @brief remove element at index with count, assert fail if out of range
-     */
     virtual void remove(
             ZF_IN zfindex index
-            , ZF_IN zfindex count
+            , ZF_IN_OPT zfindex count = 1
             ) zfpurevirtual;
-    /**
-     * @brief remove first, assert fail if out of range
-     */
-    virtual void removeFirst(void) {
-        this->remove(0);
-    }
-    /**
-     * @brief remove last, assert fail if out of range
-     */
-    virtual void removeLast(void) {
-        this->remove(this->count() - 1);
-    }
     /**
      * @brief remove all content
      */
@@ -254,15 +238,9 @@ public:
     /** @brief generic version */
     virtual zfindex genericFindReversely(ZF_IN const void *e) zfpurevirtual;
     /** @brief generic version */
-    virtual zfindex genericRemoveElementAll(ZF_IN const void *e) zfpurevirtual;
-    /** @brief generic version */
-    virtual void genericAdd(ZF_IN const void *e) {
-        this->genericAdd(e, zfindexMax());
-    }
-    /** @brief generic version */
     virtual void genericAdd(
             ZF_IN const void *e
-            , ZF_IN zfindex index
+            , ZF_IN_OPT zfindex index = zfindexMax()
             ) zfpurevirtual;
     /** @brief generic version */
     virtual void genericAddFrom(ZF_IN const ZFCoreArrayBase &ref) zfpurevirtual;
@@ -288,7 +266,12 @@ ZFOUTPUT_TYPE(ZFCoreArrayBase, {v.objectInfoT(s);})
  * REMARKS:
  * -  ZFCoreArray is designed to reduce dependency of STL or other third-party containers,
  *   aimed for light weight
- * -  use other containers such as ZFArray in your app,
+ * -  ZFCoreArray is used in #ZFTypeIdWrapper,
+ *   which means it would be exported everywhere,
+ *   so it lacks many util methods (e.g. getLast, removeElement) to reduce binary size,
+ *   instead, those util methods are dynamically registered,
+ *   it's OK to use them in scripts, just like #ZFArray
+ * -  use other containers such as #ZFArray in your app,
  *   if performance is really a matter,
  *   choose any other containers you like,
  *   but try not to export them
@@ -531,32 +514,25 @@ public:
         return d->buf[(d->count)++];
     }
     /**
-     * @brief add element
-     */
-    void add(ZF_IN T_Element const &e) {
-        _capacityRequire(this->count() + 1);
-        _ZFP_ZFCoreArrayW<T_Element>::objCreate(d->buf + d->count, d->buf + d->count + 1, &e);
-        ++(d->count);
-    }
-    /**
      * @brief add element at index
      */
     void add(
             ZF_IN T_Element const &e
-            , ZF_IN zfindex index
+            , ZF_IN_OPT zfindex index = zfindexMax()
             ) {
-        if(index == zfindexMax()) {
-            index = this->count();
+        _capacityRequire(this->count() + 1);
+        if(index == zfindexMax() || index == d->count) {
+            _ZFP_ZFCoreArrayW<T_Element>::objCreate(d->buf + d->count, d->buf + d->count + 1, &e);
+            ++(d->count);
         }
         else {
-            ZFCoreAssertIndexRange(index, this->count() + 1);
+            ZFCoreAssertIndexRange(index, d->count + 1);
+            _ZFP_ZFCoreArrayW<T_Element>::objCreate(d->buf + d->count, d->buf + d->count + 1, d->buf + d->count - 1);
+            T_Element *pos = d->buf + index;
+            _ZFP_ZFCoreArrayW<T_Element>::objMove(pos + 1, pos, d->count - index);
+            ++(d->count);
+            *pos = e;
         }
-        _capacityRequire(this->count() + 1);
-        _ZFP_ZFCoreArrayW<T_Element>::objCreate(d->buf + d->count, d->buf + d->count + 1);
-        T_Element *pos = d->buf + index;
-        _ZFP_ZFCoreArrayW<T_Element>::objMove(pos + 1, pos, this->count() - index);
-        ++(d->count);
-        *pos = e;
     }
     /**
      * @brief add elements, src can be part of this array's buffer
@@ -657,127 +633,10 @@ public:
         return zfindexMax();
     }
 
-    /**
-     * @brief remove first matched element, return whether the element removed
-     */
-    zfbool removeElement(
-            ZF_IN T_Element const &e
-            , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
-            ) {
-        if(d) {
-            for(T_Element *p = d->buf, *pEnd = d->buf + d->count; p < pEnd; ++p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    this->remove(p - d->buf);
-                    return zftrue;
-                }
-            }
-        }
-        return zffalse;
-    }
-    /**
-     * @brief remove first matched element, return whether the element removed
-     */
-    template<typename T_Another>
-    zfbool removeElement(
-            ZF_IN T_Another const &e
-            , ZF_IN typename ZFComparer<T_Element, T_Another>::Comparer comparer
-            ) {
-        if(d) {
-            for(T_Element *p = d->buf, *pEnd = d->buf + d->count; p < pEnd; ++p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    this->remove(p - d->buf);
-                    return zftrue;
-                }
-            }
-        }
-        return zffalse;
-    }
-    /**
-     * @brief remove last matched element, return whether the element removed
-     */
-    zfbool removeElementReversely(
-            ZF_IN T_Element const &e
-            , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
-            ) {
-        if(d && d->buf) {
-            for(T_Element *p = d->buf + d->count - 1; p >= d->buf; --p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    this->remove(p - d->buf);
-                    return zftrue;
-                }
-            }
-        }
-        return zffalse;
-    }
-    /**
-     * @brief remove last matched element, return whether the element removed
-     */
-    template<typename T_Another>
-    zfbool removeElementReversely(
-            ZF_IN T_Another const &e
-            , ZF_IN typename ZFComparer<T_Element, T_Another>::Comparer comparer
-            ) {
-        if(d && d->buf) {
-            for(T_Element *p = d->buf + d->count - 1; p >= d->buf; --p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    this->remove(p - d->buf);
-                    return zftrue;
-                }
-            }
-        }
-        return zffalse;
-    }
-    /**
-     * @brief remove all matched element, return number of removed element
-     */
-    zfindex removeElementAll(
-            ZF_IN T_Element const &e
-            , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
-            ) {
-        zfindex removedCount = 0;
-        if(d) {
-            for(T_Element *p = d->buf, *pEnd = d->buf + d->count; p < pEnd; ++p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    ++removedCount;
-                    this->remove(p - d->buf);
-                    --p;
-                }
-            }
-        }
-        return removedCount;
-    }
-    /**
-     * @brief remove all matched element, return number of removed element
-     */
-    template<typename T_Another>
-    zfindex removeElementAll(
-            ZF_IN T_Another const &e
-            , ZF_IN typename ZFComparer<T_Element, T_Another>::Comparer comparer
-            ) {
-        zfindex removedCount = 0;
-        if(d) {
-            for(T_Element *p = d->buf, *pEnd = d->buf + d->count; p < pEnd; ++p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    ++removedCount;
-                    this->remove(p - d->buf);
-                    --p;
-                }
-            }
-        }
-        return removedCount;
-    }
-
-    zfoverride
-    virtual void remove(ZF_IN zfindex index) {
-        ZFCoreAssertIndexRange(index, this->count());
-        _ZFP_ZFCoreArrayW<T_Element>::objMove(d->buf + index, d->buf + index + 1, this->count() - index - 1);
-        _ZFP_ZFCoreArrayW<T_Element>::objDestroy(d->buf + d->count - 1, d->buf + d->count);
-        --(d->count);
-    }
     zfoverride
     virtual void remove(
             ZF_IN zfindex index
-            , ZF_IN zfindex count
+            , ZF_IN_OPT zfindex count = 1
             ) {
         ZFCoreAssertIndexRange(index, this->count());
         if(count > this->count() - index) {
@@ -786,32 +645,6 @@ public:
         _ZFP_ZFCoreArrayW<T_Element>::objMove(d->buf + index, d->buf + index + count, this->count() - (index + count));
         _ZFP_ZFCoreArrayW<T_Element>::objDestroy(d->buf + d->count - count, d->buf + d->count);
         d->count -= (zfuint)count;
-    }
-    /**
-     * @brief remove and return the removed value
-     */
-    T_Element removeAndGet(ZF_IN zfindex index) {
-        T_Element t = this->get(index);
-        this->remove(index);
-        return t;
-    }
-    /**
-     * @brief remove first and return the removed value,
-     *   or assert fail if empty
-     */
-    T_Element removeFirstAndGet(void) {
-        T_Element t = this->getFirst();
-        this->removeFirst();
-        return t;
-    }
-    /**
-     * @brief remove last and return the removed value,
-     *   or assert fail if empty
-     */
-    T_Element removeLastAndGet(void) {
-        T_Element t = this->getLast();
-        this->removeLast();
-        return t;
     }
 
     zfoverride
@@ -879,20 +712,6 @@ public:
     T_Element const &operator [] (ZF_IN zfindex index) const {
         ZFCoreAssertIndexRange(index, this->count());
         return d->buf[index];
-    }
-    /**
-     * @brief try to get first element, assert fail if empty
-     */
-    T_Element const &getFirst(void) const {
-        ZFCoreAssertIndexRange(0, this->count());
-        return *(d->buf);
-    }
-    /**
-     * @brief try to get first element, assert fail if empty
-     */
-    T_Element const &getLast(void) const {
-        ZFCoreAssertIndexRange(0, this->count());
-        return *(d->buf + d->count - 1);
     }
 
     /**
@@ -979,11 +798,9 @@ public:
     zfoverride
     virtual zfindex genericFindReversely(ZF_IN const void *e) {return this->findReversely(*(const T_Element *)e);}
     zfoverride
-    virtual zfindex genericRemoveElementAll(ZF_IN const void *e) {return this->removeElementAll(*(const T_Element *)e);}
-    zfoverride
     virtual void genericAdd(
             ZF_IN const void *e
-            , ZF_IN zfindex index
+            , ZF_IN_OPT zfindex index = zfindexMax()
             ) {this->add(*(const T_Element *)e, index);}
     zfoverride
     virtual void genericAddFrom(ZF_IN const ZFCoreArrayBase &ref) {this->addFrom((const ZFCoreArray<T_Element> &)ref);}
@@ -1039,6 +856,7 @@ private:
 };
 ZFOUTPUT_TYPE_TEMPLATE(typename T_Element, ZFCoreArray<T_Element>, {v.objectInfoT(s);})
 
+// ============================================================
 template<typename T_Element>
 zfclassLikePOD _ZFP_ZFCoreArrayCreate {
 public:
@@ -1062,6 +880,101 @@ public:
  * @endcode
  */
 #define ZFCoreArrayCreate(ElementType, values, ...) _ZFP_ZFCoreArrayCreate_action(_ZFP_ZFCoreArrayCreate<ElementType>, values, ##__VA_ARGS__)
+
+// ============================================================
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+T_Element ZFCoreArrayGetFirst(ZF_IN const ZFCoreArray<T_Element> &arr) {
+    return arr.get(0);
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+T_Element ZFCoreArrayGetLast(ZF_IN const ZFCoreArray<T_Element> &arr) {
+    return arr.get(arr.count() - 1);
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+T_Element ZFCoreArrayRemoveAndGet(ZF_IN_OUT ZFCoreArray<T_Element> &arr, ZF_IN zfindex index) {
+    T_Element e = arr[index];
+    arr.remove(index);
+    return e;
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+void ZFCoreArrayRemoveFirst(ZF_IN_OUT ZFCoreArray<T_Element> &arr) {
+    arr.remove(0);
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+void ZFCoreArrayRemoveLast(ZF_IN_OUT ZFCoreArray<T_Element> &arr) {
+    arr.remove(arr.count() - 1);
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+T_Element ZFCoreArrayRemoveFirstAndGet(ZF_IN_OUT ZFCoreArray<T_Element> &arr) {
+    T_Element e = arr[0];
+    arr.remove(0);
+    return e;
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element>
+T_Element ZFCoreArrayRemoveLastAndGet(ZF_IN_OUT ZFCoreArray<T_Element> &arr) {
+    T_Element e = arr[arr.count() - 1];
+    arr.remove(arr.count() - 1);
+    return e;
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element, typename T_ElementAccess>
+zfbool ZFCoreArrayRemoveElement(
+        ZF_IN_OUT ZFCoreArray<T_Element> &arr
+        , ZF_IN T_ElementAccess const &e
+        , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+        ) {
+    zfindex index = arr.find(e, comparer);
+    if(index != zfindexMax()) {
+        arr.remove(index);
+        return zftrue;
+    }
+    else {
+        return zffalse;
+    }
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element, typename T_ElementAccess>
+zfbool ZFCoreArrayRemoveElementReversely(
+        ZF_IN_OUT ZFCoreArray<T_Element> &arr
+        , ZF_IN T_ElementAccess const &e
+        , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+        ) {
+    zfindex index = arr.findReversely(e, comparer);
+    if(index != zfindexMax()) {
+        arr.remove(index);
+        return zftrue;
+    }
+    else {
+        return zffalse;
+    }
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_Element, typename T_ElementAccess>
+zfindex ZFCoreArrayRemoveElementAll(
+        ZF_IN_OUT ZFCoreArray<T_Element> &arr
+        , ZF_IN T_ElementAccess const &e
+        , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+        ) {
+    zfindex ret = 0;
+    do {
+        zfindex index = arr.findReversely(e, comparer);
+        if(index != zfindexMax()) {
+            arr.remove(index);
+            ++ret;
+        }
+        else {
+            break;
+        }
+    } while(zftrue);
+    return ret;
+}
 
 ZF_NAMESPACE_GLOBAL_END
 

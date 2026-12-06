@@ -14,8 +14,8 @@
  *       zfint myValue;
  *   };
  *   ZFTYPEID_DECLARE(ZFLIB_APP, MyCppType, MyCppType)
- *   zfclass MyClass : zfextend ZFStyle {
- *       ZFOBJECT_DECLARE(MyClass, ZFStyle)
+ *   zfclass MyClass : zfextend ZFStyleable {
+ *       ZFOBJECT_DECLARE(MyClass, ZFStyleable)
  *       ZFPROPERTY_ASSIGN(zfstring, myProp0)
  *       ZFPROPERTY_ASSIGN(MyCppType, myProp1)
  *   };

@@ -53,7 +53,7 @@ void ZFCoreCriticalErrorCallbackAdd(ZF_IN ZFCoreCriticalErrorCallback callback) 
     }
 }
 void ZFCoreCriticalErrorCallbackRemove(ZF_IN ZFCoreCriticalErrorCallback callback) {
-    _ZFP_ZFCoreCriticalErrorCallbacks.removeElement(callback);
+    ZFCoreArrayRemoveElement(_ZFP_ZFCoreCriticalErrorCallbacks, callback);
 }
 void _ZFP_ZFCoreCriticalError(ZF_IN const ZFCallerInfo &callerInfo, ZF_IN const zfchar *errorHint) {
     const ZFCoreArray<ZFCoreCriticalErrorCallback> &criticalErrorCallbacks = _ZFP_ZFCoreCriticalErrorCallbacks;

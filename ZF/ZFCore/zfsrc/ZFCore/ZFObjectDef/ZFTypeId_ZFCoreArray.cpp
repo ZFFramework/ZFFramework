@@ -397,12 +397,9 @@ ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(v_ZFCoreArray, void, resize
         , ZFMP_IN(const zfstring &, elementTypeId)
         , ZFMP_IN(zfindex, count)
         )
-ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, void, add
-        , ZFMP_IN(ZFObject *, e)
-        )
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(v_ZFCoreArray, void, add
         , ZFMP_IN(ZFObject *, e)
-        , ZFMP_IN(zfindex, index)
+        , ZFMP_IN_OPT(zfindex, index, zfindexMax())
         )
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, void, addFrom
         , ZFMP_IN(v_ZFCoreArray *, ref)
@@ -422,12 +419,9 @@ ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, zfbool, removeElementR
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, zfindex, removeElementAll
         , ZFMP_IN(ZFObject *, e)
         )
-ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, void, remove
-        , ZFMP_IN(zfindex, index)
-        )
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(v_ZFCoreArray, void, remove
         , ZFMP_IN(zfindex, index)
-        , ZFMP_IN(zfindex, count)
+        , ZFMP_IN_OPT(zfindex, count, 1)
         )
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, zfauto, removeAndGet
         , ZFMP_IN(zfindex, index)

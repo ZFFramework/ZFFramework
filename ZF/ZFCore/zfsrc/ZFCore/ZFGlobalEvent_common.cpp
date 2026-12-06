@@ -20,8 +20,8 @@ ZF_STATIC_REGISTER_INIT(_ZFP_ZFGlobalEvent_common_register) {
     ZFFrameworkCleanupPrepareCallbacks.add(_ZFP_ZFGlobalEvent_common_AppOnDestroy);
 }
 ZF_STATIC_REGISTER_DESTROY(_ZFP_ZFGlobalEvent_common_register) {
-    ZFFrameworkInitFinishCallbacks.removeElement(_ZFP_ZFGlobalEvent_common_AppOnCreate);
-    ZFFrameworkCleanupPrepareCallbacks.removeElement(_ZFP_ZFGlobalEvent_common_AppOnDestroy);
+    ZFCoreArrayRemoveElement(ZFFrameworkInitFinishCallbacks, _ZFP_ZFGlobalEvent_common_AppOnCreate);
+    ZFCoreArrayRemoveElement(ZFFrameworkCleanupPrepareCallbacks, _ZFP_ZFGlobalEvent_common_AppOnDestroy);
 }
 ZF_STATIC_REGISTER_END(_ZFP_ZFGlobalEvent_common_register)
 

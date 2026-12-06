@@ -46,8 +46,8 @@ zfclassFwd _ZFP_I_ZFUIDialogPrivate;
  * during #ZFFrameworkCleanup's #ZFLevelZFFrameworkLow step
  * for safe resource cleanup
  */
-zfclass ZFLIB_ZFUIWidget ZFUIDialog : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFUIDialog, ZFStyle)
+zfclass ZFLIB_ZFUIWidget ZFUIDialog : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFUIDialog, ZFStyleable)
     ZFSTYLE_DEFAULT_DECLARE(ZFUIDialog)
 
 public:

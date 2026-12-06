@@ -304,8 +304,8 @@ zfclassFwd _ZFP_ZFTimePrivate;
  *   />
  * @endcode
  */
-zfclass ZFLIB_ZFCore ZFTime : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFTime, ZFStyle)
+zfclass ZFLIB_ZFCore ZFTime : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFTime, ZFStyleable)
 
 protected:
     zfoverride

@@ -90,15 +90,15 @@ public:
         LHolder->zfv = L;
         ZFGlobalObserver().observerNotify(ZFGlobalEvent::E_LuaStateOnDetach(), ZFArgs().param0(LHolder));
 
-        LList.removeElement(L);
+        ZFCoreArrayRemoveElement(LList, L);
         ZFPROTOCOL_ACCESS(ZFLua)->luaStateDetach(L);
     }
 
 private:
     void _cleanup(void) {
-        _ZFP_I_ZFLuaStateHolder::attachList().removeElement(this);
+        ZFCoreArrayRemoveElement(_ZFP_I_ZFLuaStateHolder::attachList(), this);
         if(L != zfnull) {
-            LList.removeElement(L);
+            ZFCoreArrayRemoveElement(LList, L);
 
             zfobj<v_zfptr> LHolder;
             LHolder->zfv = L;

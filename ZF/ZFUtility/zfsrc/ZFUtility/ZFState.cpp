@@ -482,7 +482,7 @@ void ZFState::objectOnInit(void) {
     _ZFP_ZFStateList.add(this);
 }
 void ZFState::objectOnDealloc(void) {
-    _ZFP_ZFStateList.removeElement(this);
+    ZFCoreArrayRemoveElement(_ZFP_ZFStateList, this);
     zfpoolDelete(d);
     zfsuper::objectOnDealloc();
 }

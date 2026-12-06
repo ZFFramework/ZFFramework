@@ -120,8 +120,8 @@ ZFEXPORT_VAR_READONLY_DECLARE(ZFLIB_ZFUIKit, ZFUISizeParam, ZFUISizeParamFillFil
  *   and must be serializable
  * @note by default, a layout param would be compared by comparing all property
  */
-zfclass ZFLIB_ZFUIKit ZFUILayoutParam : zfextend ZFStyle {
-    ZFOBJECT_DECLARE_WITH_CUSTOM_CTOR(ZFUILayoutParam, ZFStyle)
+zfclass ZFLIB_ZFUIKit ZFUILayoutParam : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE_WITH_CUSTOM_CTOR(ZFUILayoutParam, ZFStyleable)
 
 public:
     // ============================================================

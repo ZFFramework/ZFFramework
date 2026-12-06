@@ -548,9 +548,9 @@ void ZFClass::instanceObserverRemoveByOwner(ZF_IN ZFObject *owner) const {
 void ZFClass::instanceObserverRemoveAll(void) const {
     ZFCoreMutexLocker();
     while(!d->instanceObserver.isEmpty()) {
-        _ZFP_ZFClassPrivate::InstanceObserverData *data = d->instanceObserver.getLast();
+        _ZFP_ZFClassPrivate::InstanceObserverData *data = ZFCoreArrayGetLast(d->instanceObserver);
         d->instanceObserverDoRemove(this, data);
-        d->instanceObserver.removeLast();
+        ZFCoreArrayRemoveLast(d->instanceObserver);
         zfunsafe_zfpoolDelete(data);
     }
 }
@@ -1564,7 +1564,7 @@ void ZFClass::_ZFP_ZFClassUnregister(ZF_IN const ZFClass *cls) {
     _ZFP_ZFClassPrivate *d = cls->d;
 
     while(!cls->classAliasTo().isEmpty()) {
-        ZFClassAliasRemove(cls, cls->classAliasTo().getLast());
+        ZFClassAliasRemove(cls, ZFCoreArrayGetLast(cls->classAliasTo()));
     }
 
     ZFClass *clsToRelease = zfnull;

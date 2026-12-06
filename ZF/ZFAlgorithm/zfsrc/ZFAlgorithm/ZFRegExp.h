@@ -141,8 +141,8 @@ zfclassFwd _ZFP_ZFRegExpPrivate;
  *   />
  * @endcode
  */
-zfclass ZFLIB_ZFAlgorithm ZFRegExp : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFRegExp, ZFStyle)
+zfclass ZFLIB_ZFAlgorithm ZFRegExp : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFRegExp, ZFStyleable)
 
 protected:
     zfoverride

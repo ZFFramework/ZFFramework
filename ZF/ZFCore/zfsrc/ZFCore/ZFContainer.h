@@ -44,8 +44,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  *   -  declare a dynamic method named `elementClass`, and return the element's class
  *   -  serializing your dynamic subclass by #ZFObjectFromString/#ZFObjectToString
  */
-zfabstract ZFLIB_ZFCore ZFContainer : zfextend ZFStyle {
-    ZFOBJECT_DECLARE_ABSTRACT(ZFContainer, ZFStyle)
+zfabstract ZFLIB_ZFCore ZFContainer : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE_ABSTRACT(ZFContainer, ZFStyleable)
 
 public:
     /**

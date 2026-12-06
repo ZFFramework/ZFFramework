@@ -253,7 +253,7 @@ public:
                 d->scheduleResumeRunning = zffalse;
                 ZFUIPage *resumePage = zfnull;
                 if(!d->pageList.isEmpty() && d->managerResumed) {
-                    resumePage = d->pageList.getLast();
+                    resumePage = ZFCoreArrayGetLast(d->pageList);
                     pageOnResume(resumePage, resumeReason, pausePage);
                 }
                 pageAniUpdate(
@@ -277,14 +277,14 @@ public:
         if(pageIndex >= this->pageList.count()) {
             return;
         }
-        ZFUIPage *pausePage = this->pageList.removeAndGet(pageIndex);
+        ZFUIPage *pausePage = ZFCoreArrayRemoveAndGet(this->pageList, pageIndex);
         ZFCoreAssert(this->pageDestroyList.find(pausePage) == zfindexMax());
         this->pageDestroyList.add(pausePage);
         if(pageIndex < this->pageList.count() - 1) {
             _ZFP_ZFUIPageManagerPrivate::pageOnPause(pausePage, v_ZFUIPagePauseReason::e_BeforeDestroy, zfnull);
         }
         else {
-            ZFUIPage *resumePage = this->pageList.isEmpty() ? zfnull : this->pageList.getLast();
+            ZFUIPage *resumePage = this->pageList.isEmpty() ? zfnull : ZFCoreArrayGetLast(this->pageList);
             _ZFP_ZFUIPageManagerPrivate::pageOnPause(pausePage, v_ZFUIPagePauseReason::e_BeforeDestroy, resumePage);
         }
         this->scheduleResume(owner, v_ZFUIPageResumeReason::e_FromBackground, pausePage, v_ZFUIPagePauseReason::e_BeforeDestroy);
@@ -426,7 +426,7 @@ public:
                     manager->pageContainer()->childMove(pausePage->pageView(), zfindexMax());
                 }
             }
-            manager->d->pageAniOverrideList.removeFirst();
+            ZFCoreArrayRemoveFirst(manager->d->pageAniOverrideList);
             if(pausePage == zfnull) {
                 manager->d->pauseAni = zfnull;
             }
@@ -817,7 +817,7 @@ ZFMETHOD_DEFINE_1(ZFUIPageManager, zfanyT<ZFUIPage>, pageAt
 }
 ZFMETHOD_DEFINE_0(ZFUIPageManager, zfanyT<ZFUIPage>, currentPage) {
     if(!this->pageList().isEmpty()) {
-        return this->pageList().getLast();
+        return ZFCoreArrayGetLast(this->pageList());
     }
     return zfnull;
 }
@@ -977,15 +977,15 @@ ZFMETHOD_DEFINE_1(ZFUIPageManager, void, pageDestroy
 ZFMETHOD_DEFINE_0(ZFUIPageManager, void, pageMoveBegin) {
     ++d->pageMoveFlag;
     if(d->pageMoveFlag == 1) {
-        d->pageMoveLastResumePage = d->pageList.isEmpty() ? zfnull : d->pageList.getLast();
+        d->pageMoveLastResumePage = d->pageList.isEmpty() ? zfnull : ZFCoreArrayGetLast(d->pageList);
     }
 }
 ZFMETHOD_DEFINE_0(ZFUIPageManager, void, pageMoveEnd) {
     --d->pageMoveFlag;
-    if(d->pageMoveFlag != 0 || d->pageMoveLastResumePage == zfnull || d->pageMoveLastResumePage == d->pageList.getLast()) {
+    if(d->pageMoveFlag != 0 || d->pageMoveLastResumePage == zfnull || d->pageMoveLastResumePage == ZFCoreArrayGetLast(d->pageList)) {
         return;
     }
-    ZFUIPage *resumePage = d->pageList.getLast();
+    ZFUIPage *resumePage = ZFCoreArrayGetLast(d->pageList);
     ZFUIPage *pausePage = d->pageMoveLastResumePage;
     d->pageMoveLastResumePage = zfnull;
 
@@ -1003,7 +1003,7 @@ ZFMETHOD_DEFINE_1(ZFUIPageManager, void, pageRequest
 ZFMETHOD_DEFINE_1(ZFUIPageManager, void, pageRequestCancel
         , ZFMP_IN(const ZFListener &, callback)
         ) {
-    d->pageRequestQueue.removeElement(callback);
+    ZFCoreArrayRemoveElement(d->pageRequestQueue, callback);
 }
 ZFMETHOD_DEFINE_0(ZFUIPageManager, zfindex, pageRequestCount) {
     return d->pageRequestQueue.count();

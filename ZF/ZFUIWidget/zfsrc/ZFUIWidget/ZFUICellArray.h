@@ -24,8 +24,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  *   </ZFUICellArray>
  * @endcode
  */
-zfclass ZFLIB_ZFUIWidget ZFUICellArray : zfextend ZFStyle, zfimplement ZFUICellAdapter {
-    ZFOBJECT_DECLARE(ZFUICellArray, ZFStyle)
+zfclass ZFLIB_ZFUIWidget ZFUICellArray : zfextend ZFStyleable, zfimplement ZFUICellAdapter {
+    ZFOBJECT_DECLARE(ZFUICellArray, ZFStyleable)
     ZFIMPLEMENT_DECLARE(ZFUICellAdapter)
 
 protected:

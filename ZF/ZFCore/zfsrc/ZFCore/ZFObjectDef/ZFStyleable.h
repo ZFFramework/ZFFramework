@@ -26,8 +26,8 @@ zfclassFwd _ZFP_ZFStyleKeyHolder;
  * and style can be copied by #ZFStyleable::copyFrom\n
  * for how styleable would be copied, see #styleableOnCopyPropertyFrom
  */
-zfinterface ZFLIB_ZFCore ZFStyleable : zfextend ZFInterface {
-    ZFINTERFACE_DECLARE(ZFStyleable, ZFInterface)
+zfclass ZFLIB_ZFCore ZFStyleable : zfextend ZFSerializable {
+    ZFOBJECT_DECLARE(ZFStyleable, ZFSerializable)
 
 public:
     /**
@@ -120,20 +120,6 @@ protected:
             ) {
         return zffalse;
     }
-};
-
-// ============================================================
-// ZFStyle
-/**
- * @brief common styleable object
- *
- * implement #ZFStyleable, #ZFSerializable\n
- * every style, serialize and copy logic has been done by reflect,
- * if all of your properties are declared as #ZFProperty
- */
-zfclass ZFLIB_ZFCore ZFStyle : zfextend ZFObject, zfimplement ZFStyleable, zfimplement ZFSerializable {
-    ZFOBJECT_DECLARE(ZFStyle, ZFObject)
-    ZFIMPLEMENT_DECLARE(ZFStyleable, ZFSerializable)
 };
 
 // ============================================================

@@ -839,8 +839,8 @@ private:
     friend void _ZFP_zfobjReleaseAction(ZF_IN ZFObject *obj);
 private:
     _ZFP_ZFObjectPrivate *d;
-    zfuint _refCount;
-    zfuint _stateFlag;
+    zft_zfuint16 _refCount;
+    zft_zfuint16 _stateFlag;
 protected:
     /** @cond ZFPrivateDoc */
     ZFObject(void)

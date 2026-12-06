@@ -12,8 +12,8 @@ ZF_NAMESPACE_GLOBAL_BEGIN
 /**
  * @brief global style for ui elements
  */
-zfclass ZFLIB_ZFUIKit ZFUIGlobalStyle : zfextend ZFStyle {
-    ZFOBJECT_DECLARE(ZFUIGlobalStyle, ZFStyle)
+zfclass ZFLIB_ZFUIKit ZFUIGlobalStyle : zfextend ZFStyleable {
+    ZFOBJECT_DECLARE(ZFUIGlobalStyle, ZFStyleable)
     ZFSTYLE_DEFAULT_DECLARE(ZFUIGlobalStyle)
 
 public:

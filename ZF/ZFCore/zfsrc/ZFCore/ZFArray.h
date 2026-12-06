@@ -119,13 +119,7 @@ public:
      */
     ZFMETHOD_DECLARE_2(void, add
             , ZFMP_IN(ZFObject *, obj)
-            , ZFMP_IN(zfindex, indexAddTo)
-            )
-    /**
-     * @brief insert object to last, assert failure if obj = zfnull, see #add
-     */
-    ZFMETHOD_DECLARE_1(void, add
-            , ZFMP_IN(ZFObject *, obj)
+            , ZFMP_IN_OPT(zfindex, indexAddTo, zfindexMax())
             )
     /**
      * @brief add objects from another container

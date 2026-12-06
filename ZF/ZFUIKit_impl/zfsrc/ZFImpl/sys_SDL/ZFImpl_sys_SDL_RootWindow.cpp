@@ -94,7 +94,7 @@ ZFImpl_sys_SDL_RootWindow::ZFImpl_sys_SDL_RootWindow(void)
     allWindow().add(this);
 }
 ZFImpl_sys_SDL_RootWindow::~ZFImpl_sys_SDL_RootWindow(void) {
-    allWindow().removeElement(this);
+    ZFCoreArrayRemoveElement(allWindow(), this);
 
     this->renderStop();
     if(!this->builtinWindow) {

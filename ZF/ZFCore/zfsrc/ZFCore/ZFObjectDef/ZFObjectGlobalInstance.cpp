@@ -83,7 +83,7 @@ void ZFObjectGlobalInstanceRemove(
         ZF_IN ZFObject *obj
         , ZF_IN ZFLevel level
         ) {
-    _ZFP_ZFObjectGlobalInstanceRef(level).removeElement(obj, ZFComparerForEqual);
+    ZFCoreArrayRemoveElement(_ZFP_ZFObjectGlobalInstanceRef(level), obj, ZFComparerForEqual);
 }
 
 // ============================================================
