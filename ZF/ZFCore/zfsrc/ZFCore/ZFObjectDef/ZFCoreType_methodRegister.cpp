@@ -8,31 +8,25 @@ ZF_NAMESPACE_GLOBAL_BEGIN
 // ============================================================
 ZF_STATIC_REGISTER_INIT(_ZFP_ZF_ENV) {
     {
-        ZFMethodFuncUserRegister_0(resultMethod, {
-            #if ZF_ENV_CPP11
-                return zftrue;
-            #else
-                return zffalse;
-            #endif
-        }, "", zfbool, "ZF_ENV_CPP11");
+        #if ZF_ENV_CPP11
+        ZFMethodFuncUserRegister_0(resultMethod, {return zftrue;}, "", zfbool, "ZF_ENV_CPP11");
+        #else
+        ZFMethodFuncUserRegister_0(resultMethod, {return zffalse;}, "", zfbool, "ZF_ENV_CPP11");
+        #endif
     }
     {
-        ZFMethodFuncUserRegister_0(resultMethod, {
-            #if ZF_ENV_LAMBDA
-                return zftrue;
-            #else
-                return zffalse;
-            #endif
-        }, "", zfbool, "ZF_ENV_LAMBDA");
+        #if ZF_ENV_LAMBDA
+        ZFMethodFuncUserRegister_0(resultMethod, {return zftrue;}, "", zfbool, "ZF_ENV_LAMBDA");
+        #else
+        ZFMethodFuncUserRegister_0(resultMethod, {return zffalse;}, "", zfbool, "ZF_ENV_LAMBDA");
+        #endif
     }
     {
-        ZFMethodFuncUserRegister_0(resultMethod, {
-            #if ZF_ENV_DEBUG
-                return zftrue;
-            #else
-                return zffalse;
-            #endif
-        }, "", zfbool, "ZF_ENV_DEBUG");
+        #if ZF_ENV_DEBUG
+        ZFMethodFuncUserRegister_0(resultMethod, {return zftrue;}, "", zfbool, "ZF_ENV_DEBUG");
+        #else
+        ZFMethodFuncUserRegister_0(resultMethod, {return zffalse;}, "", zfbool, "ZF_ENV_DEBUG");
+        #endif
     }
 }
 ZF_STATIC_REGISTER_END(_ZFP_ZF_ENV)
