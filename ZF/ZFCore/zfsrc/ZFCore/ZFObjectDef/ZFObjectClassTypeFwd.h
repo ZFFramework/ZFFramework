@@ -174,7 +174,7 @@ extern ZFLIB_ZFCore void _ZFP_ZFClassDataUpdateNotify(
         );
 
 template<typename T_Type>
-zfclassNotPOD _ZFP_zftToStringFallback<T_Type
+zfclassNotPOD _ZFP_zfstrFb<T_Type
 , typename zftEnableIf<zftIsZFObject(typename zftTraits<T_Type>::TrNoRef)>::Value
 > {
 public:

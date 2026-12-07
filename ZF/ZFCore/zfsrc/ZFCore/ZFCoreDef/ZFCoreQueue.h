@@ -74,7 +74,7 @@ public:
                 infoGetter(ret, *p);
             }
             else {
-                zftToStringT(ret, *p);
+                zftInfoT(ret, *p);
             }
             ret += token.tokenValueRight;
         }

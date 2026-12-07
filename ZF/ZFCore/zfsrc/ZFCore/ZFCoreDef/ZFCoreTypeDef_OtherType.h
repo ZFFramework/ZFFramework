@@ -135,18 +135,18 @@ public:
 
 // ============================================================
 /**
- * @brief string if the content info not available, see #zftToStringT
+ * @brief string if the content info not available, see #zftInfoT
  */
-#define ZFTOKEN_zftToStringNotAvailable "NA"
+#define ZFTOKEN_zftInfoNotAvailable "NA"
 
 /**
- * @brief proto type for obtain object info, see #zftToStringT
+ * @brief proto type for obtain object info, see #zftInfoT
  */
 template<typename T_Type>
 zfclassNotPOD ZFCoreInfoGetter {
 public:
     /**
-     * @brief proto type for obtain object info, see #zftToStringT
+     * @brief proto type for obtain object info, see #zftInfoT
      */
     typedef void (*InfoGetter)(
             ZF_IN_OUT zfstring &ret
@@ -155,13 +155,13 @@ public:
 };
 
 template<typename T_Type, typename T_Fix = void>
-zfclassNotPOD _ZFP_zftToStringFallback {
+zfclassNotPOD _ZFP_zfstrFb {
 public:
     static inline void a(
             ZF_IN_OUT zfstring &s
             , ZF_IN T_Type const &v
             ) {
-        s += ZFTOKEN_zftToStringNotAvailable;
+        s += ZFTOKEN_zftInfoNotAvailable;
     }
 };
 
@@ -172,24 +172,24 @@ public:
  * before accessing this method,
  * or supply your own specialization manually with this proto type:
  * @code
- *   void zftToStringT(
+ *   void zftInfoT(
  *           ZF_IN_OUT zfstring &s
  *           , ZF_IN YourType const &v
  *           );
  * @endcode
  */
 template<typename T_Type>
-inline void zftToStringT(
+inline void zftInfoT(
         ZF_IN_OUT zfstring &s
         , ZF_IN T_Type const &v
         ) {
-    _ZFP_zftToStringFallback<T_Type>::a(s, v);
+    _ZFP_zfstrFb<T_Type>::a(s, v);
 }
-/** @brief see #zftToStringT */
+/** @brief see #zftInfoT */
 template<typename T_Type>
-inline zfstring zftToString(ZF_IN T_Type const &v) {
+inline zfstring zftInfo(ZF_IN T_Type const &v) {
     zfstring s;
-    zftToStringT(s, v);
+    zftInfoT(s, v);
     return s;
 }
 
@@ -199,7 +199,7 @@ inline zfstring zftToString(ZF_IN T_Type const &v) {
  *
  * proto type:
  * @code
- *   void zftToStringT(
+ *   void zftInfoT(
  *           ZF_IN_OUT zfstring &s
  *           , ZF_IN YourType const &v
  *           );
@@ -215,12 +215,12 @@ inline zfstring zftToString(ZF_IN T_Type const &v) {
  * @endcode
  * or, use the declared method:
  * @code
- *   zftToStringT(s, v);
+ *   zftInfoT(s, v);
  * @endcode
  */
 #define ZFOUTPUT_TYPE(T_Type, outputAction) \
     /** @cond ZFPrivateDoc */ \
-    inline void zftToStringT( \
+    inline void zftInfoT( \
             ZF_IN_OUT zfstring &s \
             , T_Type const &v \
             ) { \
@@ -243,7 +243,7 @@ inline zfstring zftToString(ZF_IN T_Type const &v) {
  */
 #define ZFOUTPUT_TYPE_DECLARE(ZFLIB_, T_Type) \
     /** @cond ZFPrivateDoc */ \
-    extern ZFLIB_ void zftToStringT( \
+    extern ZFLIB_ void zftInfoT( \
             ZF_IN_OUT zfstring &s \
             , ZF_IN T_Type const &v \
             ); \
@@ -251,7 +251,7 @@ inline zfstring zftToString(ZF_IN T_Type const &v) {
 /** @brief see #ZFOUTPUT_TYPE_DECLARE */
 #define ZFOUTPUT_TYPE_DEFINE(T_Type, outputAction) \
     /** @cond ZFPrivateDoc */ \
-    void zftToStringT( \
+    void zftInfoT( \
             ZF_IN_OUT zfstring &s \
             , ZF_IN T_Type const &v \
             ) { \
@@ -262,7 +262,7 @@ inline zfstring zftToString(ZF_IN T_Type const &v) {
 #define ZFOUTPUT_TYPE_TEMPLATE(T_typenameList, T_Type, outputAction) \
     /** @cond ZFPrivateDoc */ \
     template<T_typenameList> \
-    inline void zftToStringT( \
+    inline void zftInfoT( \
             ZF_IN_OUT zfstring &s \
             , ZF_IN T_Type const &v \
             ) { \

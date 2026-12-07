@@ -179,7 +179,7 @@ ZFMETHOD_DEFINE_1(ZFHttpRequest, void, start
     }
     d->callback = callback;
     d->requestPrepare();
-    zftToString(this);
+    zftInfo(this);
     _ZFP_ZFHttpRequest_log("request begin: %s %s", this, d->response);
     this->observerNotify(zfself::E_OnRequestPrepare());
     ZFPROTOCOL_ACCESS(ZFHttpRequest)->request(d->nativeTask, d->response);

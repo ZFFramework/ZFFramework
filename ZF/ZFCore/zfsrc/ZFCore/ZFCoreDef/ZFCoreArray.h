@@ -415,7 +415,7 @@ public:
                 ret += token.tokenSeparator;
             }
             ret += token.tokenValueLeft;
-            zftToStringT(ret, this->get(count));
+            zftInfoT(ret, this->get(count));
             ret += token.tokenValueRight;
         }
         if(count < this->count()) {

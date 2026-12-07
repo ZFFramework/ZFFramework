@@ -439,7 +439,7 @@ private:
     public:
         virtual zfidentity implHash(void) const {return T_Hash()(v);}
         virtual zfbool implEqual(ZF_IN const _ZFP_ZFCoreMapKey *ref) const {return T_Equal()(v, ((ImplKey *)ref)->v);}
-        virtual void implInfo(ZF_IN_OUT zfstring &ret) const {return zftToStringT(ret, v);}
+        virtual void implInfo(ZF_IN_OUT zfstring &ret) const {return zftInfoT(ret, v);}
         virtual _ZFP_ZFCoreMapKey *implCopy(void) const {return zfpoolNew(ImplKey, v);}
         virtual void implDestroy(void) {zfpoolDelete(this);}
     };
@@ -451,7 +451,7 @@ private:
     public:
         virtual void implCopy(ZF_IN const _ZFP_ZFCoreMapValue *ref) {v = ((ImplValue *)ref)->v;}
         virtual zfbool implEqual(ZF_IN const _ZFP_ZFCoreMapValue *ref) const {return ZFComparerDefault(v, ((ImplValue *)ref)->v) == ZFCompareEqual;}
-        virtual void implInfo(ZF_IN_OUT zfstring &ret) const {return zftToStringT(ret, v);}
+        virtual void implInfo(ZF_IN_OUT zfstring &ret) const {return zftInfoT(ret, v);}
         virtual _ZFP_ZFCoreMapValue *implCopy(void) const {return zfpoolNew(ImplValue, v);}
         virtual void implDestroy(void) {zfpoolDelete(this);}
     };

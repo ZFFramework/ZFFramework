@@ -327,7 +327,7 @@ ZF_NAMESPACE_GLOBAL_BEGIN
         return d; \
     } \
     void v_##TypeName::objectInfoImpl(ZF_IN_OUT zfstring &ret) { \
-        zftToStringT(ret, this->zfv); \
+        zftInfoT(ret, this->zfv); \
     } \
     void v_##TypeName::wrappedValueOnAssign(ZF_IN ZFTypeIdWrapper *ref) { \
         zfself *refTmp = zfcast(zfself *, ref); \

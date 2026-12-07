@@ -89,7 +89,7 @@ typedef void (*_ZFP_zfstrFn)(ZF_IN_OUT zfstring &s, ZF_IN const void *p);
 
 template<typename P>
 ZFLIB_HIDDEN void _ZFP_zfstrIvk(ZF_IN_OUT zfstring &s, ZF_IN const void *p) {
-    zftToStringT(s, *(const P *)p);
+    zftInfoT(s, *(const P *)p);
 }
 
 extern ZFLIB_ZFCore void _ZFP_zfstringAppend(

@@ -80,7 +80,7 @@ _ZFP_ZFCALLBACK_DECLARE_END(ZFLIB_ZFCore, ZFOutput, ZFIOCallback)
 template<typename T>
 inline const ZFOutput &operator << (ZF_IN_OUT const ZFOutput &o, ZF_IN T const &v) {
     zfstring s;
-    zftToStringT(s, v);
+    zftInfoT(s, v);
     o.output(s.cString(), s.length());
     return o;
 }
