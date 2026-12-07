@@ -250,7 +250,7 @@ static zfautoT<ZFTaskId> _ZFP_zfasyncIO_split(
                     );
             return;
         }
-        ZFCoreArrayRemoveElement(task->blockTask, zfargs.sender());
+        task->blockTask.removeElement(zfargs.sender());
         if(task->blockTask.isEmpty()) {
             _ZFP_zfasyncIO_log("split task stop, written: %s", task->sizeWritten);
             finishCallback.execute(ZFArgs()

@@ -165,7 +165,7 @@ static void _ZFP_ZFUIViewBlinkDoOn(
         blinkView->removeFromParent();
         ani->target(zfnull);
 
-        ZFCoreArrayRemoveElement(ZF_GLOBAL_INITIALIZER_INSTANCE(ZFUIViewBlinkDataHolder)->blinkingViews, view);
+        ZF_GLOBAL_INITIALIZER_INSTANCE(ZFUIViewBlinkDataHolder)->blinkingViews.removeElement(view);
         ZFGlobalObserver().observerNotifyWithSender(view, ZFGlobalEvent::E_ViewBlinkOff());
     } ZFLISTENER_END()
     view->observerAdd(ZFObject::E_ObjectBeforeDealloc(), ZF_GLOBAL_INITIALIZER_INSTANCE(ZFUIViewBlinkDataHolder)->viewOnDeallocListener);
@@ -182,7 +182,7 @@ static void _ZFP_ZFUIViewBlink_noAni_doOff(ZF_IN ZFUIView *view) {
     view->objectTagRemove(_ZFP_ZFUIViewBlink_tag_blinkView);
     blinkView->removeFromParent();
 
-    ZFCoreArrayRemoveElement(ZF_GLOBAL_INITIALIZER_INSTANCE(ZFUIViewBlinkDataHolder)->blinkingViews, view);
+    ZF_GLOBAL_INITIALIZER_INSTANCE(ZFUIViewBlinkDataHolder)->blinkingViews.removeElement(view);
     view->objectTagRemove(_ZFP_ZFUIViewBlink_tag_delayTaskId);
     ZFGlobalObserver().observerNotifyWithSender(view, ZFGlobalEvent::E_ViewBlinkOff());
 }

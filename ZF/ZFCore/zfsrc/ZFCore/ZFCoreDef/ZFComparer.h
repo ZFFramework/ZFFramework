@@ -111,10 +111,10 @@ inline ZFCompareResult _ZFP_ZFComparerForPOD(
  */
 #define ZFComparerForPOD _ZFP_ZFComparerForPOD
 
-template<typename T_Comparable>
+template<typename T_Comparable0, typename T_Comparable1 = T_Comparable0>
 inline ZFCompareResult _ZFP_ZFComparerForEqual(
-        ZF_IN T_Comparable const &v0
-        , ZF_IN T_Comparable const &v1
+        ZF_IN T_Comparable0 const &v0
+        , ZF_IN T_Comparable1 const &v1
         ) {
     return v0 == v1 ? ZFCompareEqual : ZFCompareUncomparable;
 }

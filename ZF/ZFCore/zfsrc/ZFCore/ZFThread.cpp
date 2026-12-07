@@ -178,7 +178,7 @@ ZFMETHOD_DEFINE_1(ZFThread, void, nativeThreadUnregister
 
     ZFCoreMutexLocker();
     zfThread->threadOnUnregister();
-    ZFCoreArrayRemoveElement(_ZFP_ZFThread_allThread, zfThread);
+    _ZFP_ZFThread_allThread.removeElement(zfThread);
     ZFPROTOCOL_ACCESS(ZFThread)->nativeThreadUnregister(token);
     zfunsafe_zfobjRelease(zfThread);
 }
@@ -542,7 +542,7 @@ void _ZFP_ZFThreadPrivate::threadCallback(
 
     ZFCoreMutexLock();
     zfThread->threadOnUnregister();
-    ZFCoreArrayRemoveElement(_ZFP_ZFThread_allThread, zfThread);
+    _ZFP_ZFThread_allThread.removeElement(zfThread);
     ZFPROTOCOL_ACCESS(ZFThread)->nativeThreadUnregister(nativeThreadToken);
     d->runningFlag = zffalse;
     d->startFlag = zffalse;

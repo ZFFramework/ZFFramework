@@ -86,13 +86,15 @@ public:
      */
     virtual zfindex find(
             ZF_IN ZFObject *obj
+            , ZF_IN_OPT zfindex start = 0
             , ZF_IN_OPT ZFComparer<ZFObject *>::Comparer comparer = ZFComparerDefault
             );
     /**
      * @brief find element, compared by instance compare by default
      */
-    ZFMETHOD_DECLARE_2(zfindex, find
+    ZFMETHOD_DECLARE_3(zfindex, find
             , ZFMP_IN(ZFObject *, obj)
+            , ZFMP_IN(zfindex, start)
             , ZFMP_IN(const ZFListener &, comparer)
             )
 
@@ -101,13 +103,15 @@ public:
      */
     virtual zfindex findReversely(
             ZF_IN ZFObject *obj
+            , ZF_IN_OPT zfindex start = zfindexMax()
             , ZF_IN_OPT ZFComparer<ZFObject *>::Comparer comparer = ZFComparerDefault
             );
     /**
      * @brief find element, compared by instance compare by default
      */
-    ZFMETHOD_DECLARE_2(zfindex, findReversely
+    ZFMETHOD_DECLARE_3(zfindex, findReversely
             , ZFMP_IN(ZFObject *, obj)
+            , ZFMP_IN(zfindex, start)
             , ZFMP_IN(const ZFListener &, comparer)
             )
 

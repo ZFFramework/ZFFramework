@@ -130,7 +130,7 @@ public:
         if(_localCacheCallback) {
             ZFCoreMutexLocker();
             ZF_GLOBAL_INITIALIZER_CLASS(ZFIOCacheLoadTaskMap) *d = ZF_GLOBAL_INITIALIZER_INSTANCE(ZFIOCacheLoadTaskMap);
-            ZFCoreArrayRemoveElement(d->localCacheCallback, _localCacheCallback);
+            d->localCacheCallback.removeElement(_localCacheCallback);
             _localCacheCallback = zfnull;
         }
 
@@ -310,7 +310,7 @@ public:
     zfoverride
     virtual void stop(void) {
         if(this->owner) {
-            ZFCoreArrayRemoveElement(this->owner->callbackList, this->callback);
+            this->owner->callbackList.removeElement(this->callback);
         }
         this->owner = zfnull;
         this->callback = zfnull;

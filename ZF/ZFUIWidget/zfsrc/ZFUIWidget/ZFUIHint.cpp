@@ -394,7 +394,7 @@ void ZFUIHint::objectOnDeallocPrepare(void) {
     zfsuper::objectOnDeallocPrepare();
 }
 void ZFUIHint::objectOnDealloc(void) {
-    ZFCoreArrayRemoveElement(_ZFP_ZFUIHint_allHint, this);
+    _ZFP_ZFUIHint_allHint.removeElement(this);
     zfobjRetainChange(d->window, zfnull);
     zfpoolDelete(d);
     d = zfnull;

@@ -404,11 +404,13 @@ ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(v_ZFCoreArray, void, add
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, void, addFrom
         , ZFMP_IN(v_ZFCoreArray *, ref)
         )
-ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, zfindex, find
+ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(v_ZFCoreArray, zfindex, find
         , ZFMP_IN(ZFObject *, e)
+        , ZFMP_IN_OPT(zfindex, start, 0)
         )
-ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, zfindex, findReversely
+ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(v_ZFCoreArray, zfindex, findReversely
         , ZFMP_IN(ZFObject *, e)
+        , ZFMP_IN_OPT(zfindex, start, zfindexMax())
         )
 ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(v_ZFCoreArray, zfbool, removeElement
         , ZFMP_IN(ZFObject *, e)
@@ -506,28 +508,33 @@ ZFMETHOD_USER_REGISTER_2(v_ZFCoreArray, zfbool, isContain
     }
     return zffalse;
 }
-ZFMETHOD_USER_REGISTER_2(v_ZFCoreArray, zfindex, find
+ZFMETHOD_USER_REGISTER_3(v_ZFCoreArray, zfindex, find
         , ZFMP_IN(ZFObject *, e)
+        , ZFMP_IN(zfindex, start)
         , ZFMP_IN(const ZFListener &, comparer)
         ) {
     v_ZFCoreArray *owner = invokerObject->to<v_ZFCoreArray *>();
-    if(!comparer) {return owner->find(e);}
+    if(!comparer) {return owner->find(e, start);}
     _ZFP_ZFCoreArrayItemComparer comparerWrap(owner, comparer);
-    for(zfindex i = 0; i < owner->count(); ++i) {
+    for(zfindex i = start; i < owner->count(); ++i) {
         if(comparerWrap(owner->get(i), e) == ZFCompareEqual) {
             return i;
         }
     }
     return zfindexMax();
 }
-ZFMETHOD_USER_REGISTER_2(v_ZFCoreArray, zfindex, findReversely
+ZFMETHOD_USER_REGISTER_3(v_ZFCoreArray, zfindex, findReversely
         , ZFMP_IN(ZFObject *, e)
+        , ZFMP_IN(zfindex, start)
         , ZFMP_IN(const ZFListener &, comparer)
         ) {
     v_ZFCoreArray *owner = invokerObject->to<v_ZFCoreArray *>();
-    if(!comparer) {return owner->findReversely(e);}
+    if(!comparer) {return owner->findReversely(e, start);}
     _ZFP_ZFCoreArrayItemComparer comparerWrap(owner, comparer);
-    for(zfindex i = owner->count() - 1; i != zfindexMax(); --i) {
+    if(start >= owner->count()) {
+        start = owner->count() - 1;
+    }
+    for(zfindex i = start; i != zfindexMax(); --i) {
         if(comparerWrap(owner->get(i), e) == ZFCompareEqual) {
             return i;
         }

@@ -84,13 +84,13 @@ ZFMETHOD_DEFINE_2(ZFArray, zfbool, isContain
         , ZFMP_IN(ZFObject *, obj)
         , ZFMP_IN(const ZFListener &, comparer)
         ) {
-    return (this->find(obj, comparer) != zfindexMax());
+    return (this->find(obj, 0, comparer) != zfindexMax());
 }
 zfbool ZFArray::isContain(
         ZF_IN ZFObject *obj
         , ZF_IN ZFComparer<ZFObject *>::Comparer comparer
         ) {
-    return (this->find(obj, comparer) != zfindexMax());
+    return (this->find(obj, 0, comparer) != zfindexMax());
 }
 ZFMETHOD_DEFINE_1(ZFArray, zfany, get
         , ZFMP_IN(zfindex, index)
@@ -112,30 +112,33 @@ ZFMETHOD_DEFINE_0(ZFArray, zfany, getLast) {
 }
 zfindex ZFArray::find(
         ZF_IN ZFObject *obj
+        , ZF_IN_OPT zfindex start /* = 0 */
         , ZF_IN_OPT ZFComparer<ZFObject *>::Comparer comparer /* = ZFComparerDefault */
         ) {
     if(!comparer) {
         comparer = ZFComparerDefault;
     }
-    for(zfstlsize i = 0; i < d->data.size(); ++i) {
+    for(zfstlsize i = (zfstlsize)start; i < d->data.size(); ++i) {
         if(comparer(d->data[i], obj) == ZFCompareEqual) {
             return (zfindex)i;
         }
     }
     return zfindexMax();
 }
-ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(ZFArray, zfindex, find
+ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(ZFArray, zfindex, find
         , ZFMP_IN(ZFObject *, obj)
+        , ZFMP_IN_OPT(zfindex, start, 0)
         )
-ZFMETHOD_DEFINE_2(ZFArray, zfindex, find
+ZFMETHOD_DEFINE_3(ZFArray, zfindex, find
         , ZFMP_IN(ZFObject *, obj)
+        , ZFMP_IN(zfindex, start)
         , ZFMP_IN(const ZFListener &, comparer)
         ) {
     if(!comparer) {
-        return this->find(obj, ZFComparerDefault);
+        return this->find(obj, start, ZFComparerDefault);
     }
     _ZFP_ZFArrayItemComparer comparerWrap(this, comparer);
-    for(zfstlsize i = 0; i < d->data.size(); ++i) {
+    for(zfstlsize i = (zfstlsize)start; i < d->data.size(); ++i) {
         if(comparerWrap(d->data[i], obj) == ZFCompareEqual) {
             return (zfindex)i;
         }
@@ -144,32 +147,41 @@ ZFMETHOD_DEFINE_2(ZFArray, zfindex, find
 }
 zfindex ZFArray::findReversely(
         ZF_IN ZFObject *obj
+        , ZF_IN_OPT zfindex start /* = zfindexMax() */
         , ZF_IN_OPT ZFComparer<ZFObject *>::Comparer comparer /* = ZFComparerDefault */
         ) {
     if(!comparer) {
         comparer = ZFComparerDefault;
     }
-    for(zfstlsize i = d->data.size() - 1; i != (zfstlsize)-1; --i) {
-        if(comparer(d->data[i], obj) == ZFCompareEqual) {
-            return (zfindex)i;
+    if(start >= (zfindex)d->data.size()) {
+        start = (zfindex)d->data.size() - 1;
+    }
+    for(zfindex i = start; i != zfindexMax(); --i) {
+        if(comparer(d->data[(zfstlsize)i], obj) == ZFCompareEqual) {
+            return i;
         }
     }
     return zfindexMax();
 }
-ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_1(ZFArray, zfindex, findReversely
+ZFMETHOD_USER_REGISTER_FOR_ZFOBJECT_FUNC_2(ZFArray, zfindex, findReversely
         , ZFMP_IN(ZFObject *, obj)
+        , ZFMP_IN_OPT(zfindex, start, zfindexMax())
         )
-ZFMETHOD_DEFINE_2(ZFArray, zfindex, findReversely
+ZFMETHOD_DEFINE_3(ZFArray, zfindex, findReversely
         , ZFMP_IN(ZFObject *, obj)
+        , ZFMP_IN(zfindex, start)
         , ZFMP_IN(const ZFListener &, comparer)
         ) {
     if(!comparer) {
-        return this->findReversely(obj, ZFComparerDefault);
+        return this->findReversely(obj, start, ZFComparerDefault);
     }
     _ZFP_ZFArrayItemComparer comparerWrap(this, comparer);
-    for(zfstlsize i = d->data.size() - 1; i != (zfstlsize)-1; --i) {
-        if(comparerWrap(d->data[i], obj) == ZFCompareEqual) {
-            return (zfindex)i;
+    if(start >= (zfindex)d->data.size()) {
+        start = (zfindex)d->data.size() - 1;
+    }
+    for(zfindex i = start; i != zfindexMax(); --i) {
+        if(comparerWrap(d->data[(zfstlsize)i], obj) == ZFCompareEqual) {
+            return i;
         }
     }
     return zfindexMax();

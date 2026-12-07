@@ -243,7 +243,7 @@ static void _ZFP_ZFUIOnScreenKeyboardAutoResize_doStop(
         window->layoutParam()->margin(taskData->marginSaved);
     }
 
-    ZFCoreArrayRemoveElement(d->windowList, window);
+    d->windowList.removeElement(window);
     if(d->windowList.isEmpty()) {
         ZFGlobalObserver().observerRemove(ZFUIOnScreenKeyboardState::E_KeyboardStateOnUpdate(), taskData->onScreenKeyboardStateOnUpdateListener);
     }

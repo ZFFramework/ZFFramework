@@ -1,6 +1,5 @@
 
 function(zfprojConfigBefore_ZFNet_impl projName ZF_SRC_FILES)
-    set(OPENSSL_USE_STATIC_LIBS TRUE)
     find_package(OpenSSL)
 endfunction()
 

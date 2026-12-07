@@ -74,7 +74,7 @@ private:
             ZFCoreMutexLocker();
             zfimplhashmap<zfindex, zfstring>::iterator it = _chunkCache.find(chunkPos);
             if(it != _chunkCache.end()) {
-                ZFCoreArrayRemoveElement(_chunkCacheIndex, chunkPos);
+                _chunkCacheIndex.removeElement(chunkPos);
                 _chunkCacheIndex.add(chunkPos);
                 return it->second;
             }
@@ -93,7 +93,7 @@ private:
                 zfstring ret;
                 ret.swap(recv->body());
                 _chunkCache[chunkPos] = ret;
-                ZFCoreArrayRemoveElement(_chunkCacheIndex, chunkPos);
+                _chunkCacheIndex.removeElement(chunkPos);
                 _chunkCacheIndex.add(chunkPos);
 
                 zfindex cacheLimit = ZFThreadPoolForIO::instance()->maxThread() * 2;

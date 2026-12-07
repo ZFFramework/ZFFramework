@@ -196,7 +196,7 @@ public:
             ->objectTag(_ZFP_I_ZFStyleDefaultApplyAutoCopyTaskData::ClassData()->classNameFull());
         ZFCoreAssert(taskData != zfnull);
 
-        ZFCoreArrayRemoveElement(taskData->styles, zfargs.sender());
+        taskData->styles.removeElement(zfargs.sender());
 
         if(taskData->styles.isEmpty()) {
             defaultStyle->objectTagRemove(_ZFP_I_ZFStyleDefaultApplyAutoCopyTaskData::ClassData()->classNameFull());

@@ -219,7 +219,7 @@ ZFUIView *_ZFP_ZFUIViewFocusDataFindNext(
         , ZF_IN ZFUIView *view
         ) {
     if(ascending) {
-        zfindex index = focusDatas.find(view, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
+        zfindex index = ZFCoreArrayFind(focusDatas, view, 0, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
         if(index == zfindexMax()) {
             return (focusDatas.isEmpty() ? zfnull : focusDatas[0].view);
         }
@@ -229,7 +229,7 @@ ZFUIView *_ZFP_ZFUIViewFocusDataFindNext(
         return zfnull;
     }
     else {
-        zfindex index = focusDatas.find(view, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
+        zfindex index = ZFCoreArrayFind(focusDatas, view, 0, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
         if(index == zfindexMax()) {
             return (focusDatas.isEmpty() ? zfnull : focusDatas[focusDatas.count() - 1].view);
         }
@@ -245,7 +245,7 @@ ZFUIView *_ZFP_ZFUIViewFocusDataFindFirst(
         , ZF_IN ZFUIView *view
         ) {
     if(ascending) {
-        zfindex index = focusDatas.find(view, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
+        zfindex index = ZFCoreArrayFind(focusDatas, view, 0, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
         if(index == zfindexMax()) {
             return (focusDatas.isEmpty() ? zfnull : focusDatas[0].view);
         }
@@ -255,7 +255,7 @@ ZFUIView *_ZFP_ZFUIViewFocusDataFindFirst(
         return zfnull;
     }
     else {
-        zfindex index = focusDatas.find(view, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
+        zfindex index = ZFCoreArrayFind(focusDatas, view, 0, _ZFP_ZFUIViewFocusNextFind_comparerForFind);
         if(index == zfindexMax()) {
             return (focusDatas.isEmpty() ? zfnull : focusDatas[focusDatas.count() - 1].view);
         }

@@ -363,7 +363,7 @@ public:
         }
         this->zfv->genericAddFrom(*(ref->zfv));
     }
-    zfindex find(ZF_IN ZFObject *e) {
+    zfindex find(ZF_IN ZFObject *e, ZF_IN_OPT zfindex start = 0) {
         zfauto t = _ZFP_elementTypeCheck(e);
         if(!t) {
             return zfindexMax();
@@ -374,11 +374,11 @@ public:
                 , this->elementType ? this->elementType->typeId() : zfnull
                 , e ? e->classData()->classNameFull() : zfnull
                 );
-        zfindex ret = this->zfv->genericFind(v);
+        zfindex ret = this->zfv->genericFind(v, start);
         this->elementType->genericAccessFinish(t, v);
         return ret;
     }
-    zfindex findReversely(ZF_IN ZFObject *e) {
+    zfindex findReversely(ZF_IN ZFObject *e, ZF_IN_OPT zfindex start = zfindexMax()) {
         zfauto t = _ZFP_elementTypeCheck(e);
         if(!t) {
             return zfindexMax();
@@ -389,7 +389,7 @@ public:
                 , this->elementType ? this->elementType->typeId() : zfnull
                 , e ? e->classData()->classNameFull() : zfnull
                 );
-        zfindex ret = this->zfv->genericFindReversely(v);
+        zfindex ret = this->zfv->genericFindReversely(v, start);
         this->elementType->genericAccessFinish(t, v);
         return ret;
     }
@@ -425,10 +425,12 @@ public:
                 , e ? e->classData()->classNameFull() : zfnull
                 );
         zfindex ret = 0;
+        zfindex index = this->zfv->count() - 1;
         do {
-            zfindex index = this->zfv->genericFindReversely(v);
+            index = this->zfv->genericFindReversely(v, index);
             if(index != zfindexMax()) {
                 this->zfv->remove(index);
+                --index;
                 ++ret;
             }
             else {

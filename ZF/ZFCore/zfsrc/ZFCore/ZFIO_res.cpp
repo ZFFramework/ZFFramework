@@ -189,7 +189,7 @@ ZFMETHOD_FUNC_DEFINE_1(void, ZFResExtPathRemove
         return;
     }
     ZFCoreMutexLocker();
-    ZFCoreArrayRemoveElement(_ZFP_ZFResExtPathList, pathInfo);
+    _ZFP_ZFResExtPathList.removeElement(pathInfo);
 }
 ZFMETHOD_FUNC_DEFINE_0(ZFCoreArray<ZFPathInfo>, ZFResExtPathList) {
     return _ZFP_ZFResExtPathList;

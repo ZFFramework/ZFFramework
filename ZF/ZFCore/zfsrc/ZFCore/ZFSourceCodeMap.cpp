@@ -32,7 +32,7 @@ ZFMETHOD_FUNC_DEFINE_2(void, detachNamespace
         return;
     }
     ZFCoreArray<Info> &value = _ZFP_SCM_Namespace.iterValue(it);
-    ZFCoreArrayRemoveElement(value, info);
+    value.removeElement(info);
     if(value.isEmpty()) {
         _ZFP_SCM_Namespace.iterRemove(it);
     }
@@ -81,7 +81,7 @@ ZFMETHOD_FUNC_DEFINE_2(void, detachClass
         return;
     }
     ZFCoreArray<Info> &value = _ZFP_SCM_Class.iterValue(it);
-    ZFCoreArrayRemoveElement(value, info);
+    value.removeElement(info);
     if(value.isEmpty()) {
         _ZFP_SCM_Class.iterRemove(it);
     }
@@ -130,7 +130,7 @@ ZFMETHOD_FUNC_DEFINE_2(void, detachMethod
         return;
     }
     ZFCoreArray<Info> &value = _ZFP_SCM_Method.iterValue(it);
-    ZFCoreArrayRemoveElement(value, info);
+    value.removeElement(info);
     if(value.isEmpty()) {
         _ZFP_SCM_Method.iterRemove(it);
     }

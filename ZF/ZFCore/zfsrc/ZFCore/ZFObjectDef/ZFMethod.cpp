@@ -870,7 +870,7 @@ static void _ZFP_ZFMethodAliasRemove(ZF_IN const ZFMethod *aliasMethod) {
     }
     ZFMethod *from = aliasMethod->aliasFrom()->_ZFP_ZFMethod_removeConst();
     ZFMethod *to = aliasMethod->_ZFP_ZFMethod_removeConst();
-    ZFCoreArrayRemoveElement(from->_ZFP_ZFMethod_ext()->aliasTo, to);
+    from->_ZFP_ZFMethod_ext()->aliasTo.removeElement(to);
     to->_ZFP_ZFMethod_ext()->aliasFrom = zfnull;
 
     if(!to->aliasTo().isEmpty()) {
@@ -924,7 +924,7 @@ void ZFMethod::_ZFP_ZFMethodImplReplace_attach(ZF_IN const ZFListener &impl) {
 }
 void ZFMethod::_ZFP_ZFMethodImplReplace_detach(ZF_IN const ZFListener &impl) {
     ZFCoreMutexLocker();
-    ZFCoreArrayRemoveElement(_ext->methodImplReplaceList, impl);
+    _ext->methodImplReplaceList.removeElement(impl);
     if(_ext->methodImplReplaceList.isEmpty()) {
         _methodGenericInvoker = _ext->methodGenericInvokerOrig;
         _ext->methodGenericInvokerOrig = zfnull;

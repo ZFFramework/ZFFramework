@@ -8,7 +8,7 @@ ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFImpl_sys_SDL_AppIcon, ZFLevelZFFramework
     ZFImpl_sys_SDL_WindowOnCreate.add(zfself::_action);
 }
 ZF_GLOBAL_INITIALIZER_DESTROY(ZFImpl_sys_SDL_AppIcon) {
-    ZFCoreArrayRemoveElement(ZFImpl_sys_SDL_WindowOnCreate, zfself::_action);
+    ZFImpl_sys_SDL_WindowOnCreate.removeElement(zfself::_action);
 }
 public:
     static void _action(ZF_IN SDL_Window *owner) {

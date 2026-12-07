@@ -273,9 +273,9 @@ void _ZFP_ZFImpl_ZFLua_implSetupCallbackUnregister(
 
     ZF_GLOBAL_INITIALIZER_CLASS(ZFImpl_ZFLua_luaStateGlobalHolder) *d
         = ZF_GLOBAL_INITIALIZER_INSTANCE(ZFImpl_ZFLua_luaStateGlobalHolder);
-    ZFCoreArrayRemoveElement(d->setupAttach, setupAttachCallback);
-    ZFCoreArrayRemoveElement(d->setupDetach, setupDetachCallback);
-    ZFCoreArrayRemoveElement(d->setupClassDataUpdate, setupClassDataUpdate);
+    d->setupAttach.removeElement(setupAttachCallback);
+    d->setupDetach.removeElement(setupDetachCallback);
+    d->setupClassDataUpdate.removeElement(setupClassDataUpdate);
 }
 
 // ============================================================

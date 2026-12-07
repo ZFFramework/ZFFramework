@@ -509,7 +509,7 @@ public:
      */
     ZFMETHOD_DECLARE_0(zfindex, pageCount)
     /**
-     * @brief directly access the page list
+     * @brief directly access the page list, current page at tail
      *
      * you must not store the list for future use,
      * since its content may change when resolving page request\n

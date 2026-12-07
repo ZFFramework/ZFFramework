@@ -153,9 +153,8 @@ public:
     }
 
     /** @cond ZFPrivateDoc */
-    virtual ZFCoreArrayBase &operator = (ZF_IN const ZFCoreArrayBase &ref) zfpurevirtual;
-    virtual zfbool operator == (ZF_IN const ZFCoreArrayBase &ref) const zfpurevirtual;
-    virtual zfbool operator != (ZF_IN const ZFCoreArrayBase &ref) const zfpurevirtual;
+    zfbool operator == (ZF_IN const zfnullT &dummy) const {return this->isEmpty();}
+    zfbool operator != (ZF_IN const zfnullT &dummy) const {return !this->isEmpty();}
     /** @endcond */
 
 public:
@@ -211,7 +210,7 @@ public:
      * @brief true if empty
      */
     virtual zfbool isEmpty(void) const {
-        return this->count() != 0;
+        return this->count() == 0;
     }
     /**
      * @brief sort
@@ -234,9 +233,9 @@ public:
     /** @brief generic version */
     virtual void genericCopyFrom(ZF_IN const ZFCoreArrayBase &ref) zfpurevirtual;
     /** @brief generic version */
-    virtual zfindex genericFind(ZF_IN const void *e) zfpurevirtual;
+    virtual zfindex genericFind(ZF_IN const void *e, ZF_IN_OPT zfindex start = 0) zfpurevirtual;
     /** @brief generic version */
-    virtual zfindex genericFindReversely(ZF_IN const void *e) zfpurevirtual;
+    virtual zfindex genericFindReversely(ZF_IN const void *e, ZF_IN_OPT zfindex start = zfindexMax()) zfpurevirtual;
     /** @brief generic version */
     virtual void genericAdd(
             ZF_IN const void *e
@@ -341,20 +340,8 @@ public:
         this->removeAll();
         return *this;
     }
-    zfbool operator == (ZF_IN const zfnullT &dummy) const {return this->isEmpty();}
-    zfbool operator != (ZF_IN const zfnullT &dummy) const {return !this->isEmpty();}
     zfbool operator == (ZF_IN const ZFCoreArray<T_Element> &ref) const {return (d == ref.d);}
     zfbool operator != (ZF_IN const ZFCoreArray<T_Element> &ref) const {return (d != ref.d);}
-    zfoverride
-    virtual ZFCoreArrayBase &operator = (ZF_IN const ZFCoreArrayBase &ref) {
-        return this->operator = ((const ZFCoreArray<T_Element> &)ref);
-    }
-    virtual zfbool operator == (ZF_IN const ZFCoreArrayBase &ref) const {
-        return this->operator == ((const ZFCoreArray<T_Element> &)ref);
-    }
-    virtual zfbool operator != (ZF_IN const ZFCoreArrayBase &ref) const {
-        return this->operator == ((const ZFCoreArray<T_Element> &)ref);
-    }
     /** @endcond */
 
 public:
@@ -421,25 +408,6 @@ public:
             , ZF_IN_OPT zfindex maxCount = zfindexMax()
             , ZF_IN_OPT const ZFTokenForContainer &token = ZFTokenForContainerDefault()
             ) const {
-        this->objectInfoOfContentT(ret, maxCount, token, zfnull);
-    }
-    zfoverride
-    virtual zfstring objectInfoOfContent(
-            ZF_IN_OPT zfindex maxCount = zfindexMax()
-            , ZF_IN_OPT const ZFTokenForContainer &token = ZFTokenForContainerDefault()
-            ) const {
-        zfstring ret;
-        this->objectInfoOfContentT(ret, maxCount, token, zfnull);
-        return ret;
-    }
-
-    /** @brief see #objectInfoOfContent */
-    void objectInfoOfContentT(
-            ZF_IN_OUT zfstring &ret
-            , ZF_IN_OPT zfindex maxCount
-            , ZF_IN_OPT const ZFTokenForContainer &token
-            , ZF_IN_OPT typename ZFCoreInfoGetter<T_Element>::InfoGetter infoGetter
-            ) const {
         zfindex count = 0;
         ret += token.tokenLeft;
         for(; count < this->count() && count < maxCount; ++count) {
@@ -447,12 +415,7 @@ public:
                 ret += token.tokenSeparator;
             }
             ret += token.tokenValueLeft;
-            if(infoGetter != zfnull) {
-                infoGetter(ret, this->get(count));
-            }
-            else {
-                zftToStringT(ret, this->get(count));
-            }
+            zftToStringT(ret, this->get(count));
             ret += token.tokenValueRight;
         }
         if(count < this->count()) {
@@ -462,16 +425,6 @@ public:
             ret += token.tokenEtc;
         }
         ret += token.tokenRight;
-    }
-    /** @brief return content info */
-    zfstring objectInfoOfContent(
-            ZF_IN_OPT zfindex maxCount
-            , ZF_IN_OPT const ZFTokenForContainer &token
-            , ZF_IN_OPT typename ZFCoreInfoGetter<T_Element>::InfoGetter infoGetter
-            ) const {
-        zfstring ret;
-        this->objectInfoOfContentT(ret, maxCount, token, infoGetter);
-        return ret;
     }
 
 public:
@@ -571,10 +524,11 @@ public:
      */
     zfindex find(
             ZF_IN T_Element const &e
+            , ZF_IN_OPT zfindex start = 0
             , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
             ) const {
-        if(d) {
-            for(T_Element *p = d->buf, *pEnd = d->buf + d->count; p < pEnd; ++p) {
+        if(d && d->buf && start < d->count) {
+            for(T_Element *p = d->buf + start, *pEnd = d->buf + d->count; p < pEnd; ++p) {
                 if(comparer(*p, e) == ZFCompareEqual) {
                     return (p - d->buf);
                 }
@@ -587,44 +541,14 @@ public:
      */
     zfindex findReversely(
             ZF_IN T_Element const &e
+            , ZF_IN_OPT zfindex start = zfindexMax()
             , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
             ) const {
-        if(d && d->buf) {
-            for(T_Element *p = d->buf + d->count - 1; p >= d->buf; --p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    return (p - d->buf);
-                }
+        if(d && d->buf && d->count > 0) {
+            if(start >= d->count) {
+                start = d->count - 1;
             }
-        }
-        return zfindexMax();
-    }
-    /**
-     * @brief find element
-     */
-    template<typename T_Another>
-    zfindex find(
-            ZF_IN T_Another const &e
-            , ZF_IN typename ZFComparer<T_Element, T_Another>::Comparer comparer
-            ) const {
-        if(d) {
-            for(T_Element *p = d->buf, *pEnd = d->buf + d->count; p < pEnd; ++p) {
-                if(comparer(*p, e) == ZFCompareEqual) {
-                    return (p - d->buf);
-                }
-            }
-        }
-        return zfindexMax();
-    }
-    /**
-     * @brief find element reversely
-     */
-    template<typename T_Another>
-    zfindex findReversely(
-            ZF_IN T_Another const &e
-            , ZF_IN typename ZFComparer<T_Element, T_Another>::Comparer comparer
-            ) const {
-        if(d && d->buf) {
-            for(T_Element *p = d->buf + d->count - 1; p >= d->buf; --p) {
+            for(T_Element *p = d->buf + start; p >= d->buf; --p) {
                 if(comparer(*p, e) == ZFCompareEqual) {
                     return (p - d->buf);
                 }
@@ -645,6 +569,21 @@ public:
         _ZFP_ZFCoreArrayW<T_Element>::objMove(d->buf + index, d->buf + index + count, this->count() - (index + count));
         _ZFP_ZFCoreArrayW<T_Element>::objDestroy(d->buf + d->count - count, d->buf + d->count);
         d->count -= (zfuint)count;
+    }
+
+    /** @brief remove element */
+    zfbool removeElement(
+            ZF_IN T_Element const &e
+            , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+            ) {
+        zfindex index = this->find(e, 0, comparer);
+        if(index != zfindexMax()) {
+            this->remove(index);
+            return zftrue;
+        }
+        else {
+            return zffalse;
+        }
     }
 
     zfoverride
@@ -728,14 +667,12 @@ public:
 
     zfoverride
     virtual zfindex count(void) const {return (zfindex)(d ? d->count : 0);}
-    zfoverride
-    virtual zfbool isEmpty(void) const {return (d == zfnull || d->count == 0);}
     /** @brief true if contains element */
     virtual zfbool isContain(
             ZF_IN T_Element const &e
             , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
             ) const {
-        return this->find(e, comparer) != zfindexMax();
+        return this->find(e, 0, comparer) != zfindexMax();
     }
 
 public:
@@ -794,9 +731,9 @@ public:
     zfoverride
     virtual void genericCopyFrom(ZF_IN const ZFCoreArrayBase &ref) {this->copyFrom((const ZFCoreArray<T_Element> &)ref);}
     zfoverride
-    virtual zfindex genericFind(ZF_IN const void *e) {return this->find(*(const T_Element *)e);}
+    virtual zfindex genericFind(ZF_IN const void *e, ZF_IN_OPT zfindex start = 0) {return this->find(*(const T_Element *)e, start);}
     zfoverride
-    virtual zfindex genericFindReversely(ZF_IN const void *e) {return this->findReversely(*(const T_Element *)e);}
+    virtual zfindex genericFindReversely(ZF_IN const void *e, ZF_IN_OPT zfindex start = zfindexMax()) {return this->findReversely(*(const T_Element *)e, start);}
     zfoverride
     virtual void genericAdd(
             ZF_IN const void *e
@@ -924,13 +861,50 @@ T_Element ZFCoreArrayRemoveLastAndGet(ZF_IN_OUT ZFCoreArray<T_Element> &arr) {
     return e;
 }
 /** @brief util methods stripped from ZFCoreArray */
-template<typename T_Element, typename T_ElementAccess>
+template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
+zfbool ZFCoreArrayFind(
+        ZF_IN const ZFCoreArray<T_Element> &arr
+        , ZF_IN T_ElementAccess const &e
+        , ZF_IN_OPT zfindex start = 0
+        , ZF_IN_OPT T_Comparer const &comparer = ZFComparerDefault
+        ) {
+    if(start < arr.count()) {
+        for(const T_Element *p = arr.arrayBuf() + start, *pEnd = arr.arrayBuf() + arr.count(); p < pEnd; ++p) {
+            if(comparer(*p, e) == ZFCompareEqual) {
+                return p - arr.arrayBuf();
+            }
+        }
+    }
+    return zfindexMax();
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
+zfbool ZFCoreArrayFindReversely(
+        ZF_IN const ZFCoreArray<T_Element> &arr
+        , ZF_IN T_ElementAccess const &e
+        , ZF_IN_OPT zfindex start = zfindexMax()
+        , ZF_IN_OPT T_Comparer const &comparer = ZFComparerDefault
+        ) {
+    if(!arr.isEmpty()) {
+        if(start >= arr.count()) {
+            start = arr.count() - 1;
+        }
+        for(const T_Element *p = arr.arrayBuf() + start, *pEnd = arr.arrayBuf(); p >= pEnd; --p) {
+            if(comparer(*p, e) == ZFCompareEqual) {
+                return p - arr.arrayBuf();
+            }
+        }
+    }
+    return zfindexMax();
+}
+/** @brief util methods stripped from ZFCoreArray */
+template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
 zfbool ZFCoreArrayRemoveElement(
         ZF_IN_OUT ZFCoreArray<T_Element> &arr
         , ZF_IN T_ElementAccess const &e
-        , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+        , ZF_IN_OPT T_Comparer const &comparer = ZFComparerDefault
         ) {
-    zfindex index = arr.find(e, comparer);
+    zfindex index = ZFCoreArrayFind(arr, e, 0, comparer);
     if(index != zfindexMax()) {
         arr.remove(index);
         return zftrue;
@@ -940,13 +914,13 @@ zfbool ZFCoreArrayRemoveElement(
     }
 }
 /** @brief util methods stripped from ZFCoreArray */
-template<typename T_Element, typename T_ElementAccess>
+template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
 zfbool ZFCoreArrayRemoveElementReversely(
         ZF_IN_OUT ZFCoreArray<T_Element> &arr
         , ZF_IN T_ElementAccess const &e
-        , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+        , ZF_IN_OPT T_Comparer const &comparer = ZFComparerDefault
         ) {
-    zfindex index = arr.findReversely(e, comparer);
+    zfindex index = ZFCoreArrayFindReversely(arr, e, zfindexMax(), comparer);
     if(index != zfindexMax()) {
         arr.remove(index);
         return zftrue;
@@ -956,17 +930,19 @@ zfbool ZFCoreArrayRemoveElementReversely(
     }
 }
 /** @brief util methods stripped from ZFCoreArray */
-template<typename T_Element, typename T_ElementAccess>
+template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
 zfindex ZFCoreArrayRemoveElementAll(
         ZF_IN_OUT ZFCoreArray<T_Element> &arr
         , ZF_IN T_ElementAccess const &e
-        , ZF_IN_OPT typename ZFComparer<T_Element>::Comparer comparer = ZFComparerDefault
+        , ZF_IN_OPT T_Comparer const &comparer = ZFComparerDefault
         ) {
     zfindex ret = 0;
+    zfindex index = arr.count() - 1;
     do {
-        zfindex index = arr.findReversely(e, comparer);
+        index = ZFCoreArrayFindReversely(arr, e, index, comparer);
         if(index != zfindexMax()) {
             arr.remove(index);
+            --index;
             ++ret;
         }
         else {

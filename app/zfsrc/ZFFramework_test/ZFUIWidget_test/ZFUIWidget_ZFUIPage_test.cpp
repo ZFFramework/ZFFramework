@@ -67,8 +67,8 @@ protected:
     zfoverride
     virtual void pageOnResume(ZF_IN ZFUIPageResumeReason reason) {
         zfsuper::pageOnResume(reason);
-        zfindex index = this->pageManager()->pageList().find(this->pageGroupId().cString(), zfself::pageFindFirstByPageGroupId);
-        if(index != zfindexMax() && this->pageManager()->pageAt(index) != this) {
+        ZFCoreArray<ZFUIPage *> pageList = this->pageManager()->pageListForGroupId(this->pageGroupId());
+        if(!pageList.isEmpty() && pageList.get(0) != this) {
             this->_titleLeftView()->visible(zftrue);
         }
         else {

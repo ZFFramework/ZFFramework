@@ -1003,7 +1003,7 @@ ZFMETHOD_DEFINE_1(ZFUIPageManager, void, pageRequest
 ZFMETHOD_DEFINE_1(ZFUIPageManager, void, pageRequestCancel
         , ZFMP_IN(const ZFListener &, callback)
         ) {
-    ZFCoreArrayRemoveElement(d->pageRequestQueue, callback);
+    d->pageRequestQueue.removeElement(callback);
 }
 ZFMETHOD_DEFINE_0(ZFUIPageManager, zfindex, pageRequestCount) {
     return d->pageRequestQueue.count();

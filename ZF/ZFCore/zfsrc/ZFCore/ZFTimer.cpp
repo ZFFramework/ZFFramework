@@ -102,7 +102,7 @@ ZFMETHOD_DEFINE_0(ZFTimer, void, stop) {
         ZFPROTOCOL_ACCESS(ZFTimer)->stop(this);
 
         ZFCoreMutexLock();
-        ZFCoreArrayRemoveElement(_ZFP_ZFTimerList(), this);
+        _ZFP_ZFTimerList().removeElement(this);
         ZFCoreMutexUnlock();
         this->timerOnStop();
         if(d->timerThreadToken != zfnull) {

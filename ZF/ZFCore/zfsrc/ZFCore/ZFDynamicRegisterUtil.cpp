@@ -363,7 +363,7 @@ public:
             this->allEventImpl = ZFCoreArray<ZFDynamicEventImplInfo>();
             for(zfindex i = allEventImpl.count() - 1; i != zfindexMax(); --i) {
                 _ZFP_ZFDynamicEventImplDetach(allEventImpl[i]);
-                ZFCoreArrayRemoveElement(g.allEventImpl, allEventImpl[i]);
+                g.allEventImpl.removeElement(allEventImpl[i]);
             }
         }
 
@@ -372,7 +372,7 @@ public:
             this->allEvent = ZFCoreArray<zfidentity>();
             for(zfindex i = allEvent.count() - 1; i != zfindexMax(); --i) {
                 ZFEventDynamicUnregister(allEvent[i]);
-                ZFCoreArrayRemoveElement(g.allEvent, allEvent[i]);
+                g.allEvent.removeElement(allEvent[i]);
             }
         }
 
@@ -381,7 +381,7 @@ public:
             this->allMethod = ZFCoreArray<const ZFMethod *>();
             for(zfindex i = allMethod.count() - 1; i != zfindexMax(); --i) {
                 ZFMethodDynamicUnregister(allMethod[i]);
-                ZFCoreArrayRemoveElement(g.allMethod, allMethod[i]);
+                g.allMethod.removeElement(allMethod[i]);
             }
         }
 
@@ -405,7 +405,7 @@ public:
             this->allProperty = ZFCoreArray<const ZFProperty *>();
             for(zfindex i = allProperty.count() - 1; i != zfindexMax(); --i) {
                 ZFPropertyDynamicUnregister(allProperty[i]);
-                ZFCoreArrayRemoveElement(g.allProperty, allProperty[i]);
+                g.allProperty.removeElement(allProperty[i]);
             }
         }
 
@@ -414,7 +414,7 @@ public:
             this->allEnum = ZFCoreArray<const ZFClass *>();
             for(zfindex i = allEnum.count() - 1; i != zfindexMax(); --i) {
                 ZFEnumDynamicUnregister(allEnum[i]);
-                ZFCoreArrayRemoveElement(g.allEnum, allEnum[i]);
+                g.allEnum.removeElement(allEnum[i]);
             }
         }
 
@@ -438,7 +438,7 @@ public:
             this->allClass = ZFCoreArray<const ZFClass *>();
             for(zfindex i = allClass.count() - 1; i != zfindexMax(); --i) {
                 ZFClassDynamicUnregister(allClass[i]);
-                ZFCoreArrayRemoveElement(g.allClass, allClass[i]);
+                g.allClass.removeElement(allClass[i]);
             }
         }
 
