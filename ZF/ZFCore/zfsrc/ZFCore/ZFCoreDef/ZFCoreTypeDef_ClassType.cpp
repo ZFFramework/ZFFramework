@@ -18,13 +18,24 @@ ZF_NAMESPACE_GLOBAL_END
 // ============================================================
 #if _ZFP_ZFMEM_LOG
 #include "zfimplLog.h"
-#define _ZFP_ZFMemLog(fmt, ...) zfimplLog("[ZFMem] %s", zfstr(fmt, ##__VA_ARGS__).cString())
+#define _ZFP_ZFMemLog(fmt, ...) zfimplLog("[ZFMem] " fmt, ##__VA_ARGS__)
 #include "../ZFSTLWrapper/zfstlmap.h"
 #include "../ZFSTLWrapper/zfstlstring.h"
 #include "../ZFSTLWrapper/zfstldeque.h"
+#include "../ZFObjectDef/ZFObjectImpl.h"
 ZF_NAMESPACE_GLOBAL_BEGIN
 
-static const char *_ZFP_ZFMEM_file(const char *file) {
+class _ZFP_ZFMEM_LOG_Info {
+public:
+    size_t size;
+    zfstlstring hint;
+public:
+    bool operator < (_ZFP_ZFMEM_LOG_Info const &ref) const {
+        return size < ref.size || (size == ref.size && hint.compare(ref.hint) < 0);
+    }
+};
+
+static const char *_ZFP_ZFMEM_LOG_file(const char *file) {
     const char *fileEnd = file;
     while(*fileEnd) {++fileEnd;}
     const char *fileStart = fileEnd;
@@ -32,80 +43,81 @@ static const char *_ZFP_ZFMEM_file(const char *file) {
     if(*fileStart == '/' || *fileStart == '\\') {++fileStart;}
     return fileStart;
 }
-static void _ZFP_ZFMEM_hint(zfstlstring &hint, const char *action, size_t size, const char *file, const char *func, int line) {
+static void _ZFP_ZFMEM_LOG_hint(zfstlstring &hint, const char *action, size_t size, const char *file, const char *func, int line) {
     hint += action;
     char buf[32];
     snprintf(buf, sizeof(buf), "%6u", (unsigned int)size);
     hint += buf;
     hint += " [";
-    hint += _ZFP_ZFMEM_file(file);
+    hint += _ZFP_ZFMEM_LOG_file(file);
     hint += ' ';
     hint += func;
     hint += ' ';
-    int e = 10;
-    int t = line;
-    while(t / 10 != 0) {t /= 10; e *= 10;}
-    t = line;
-    while(e != 1) {
-        e /= 10;
-        hint += '0' + (t / e);
-        t = t % e;
-    }
+    snprintf(buf, sizeof(buf), "%d", line);
+    hint += buf;
     hint += "]";
 }
 
-static zfimplmap<void *, zfstlstring> &_ZFP_ZFMEM_d(void) {
-    static zfimplmap<void *, zfstlstring> d;
+static zfstlmap<void *, _ZFP_ZFMEM_LOG_Info> &_ZFP_ZFMEM_LOG_d(void) {
+    static zfstlmap<void *, _ZFP_ZFMEM_LOG_Info> d;
     return d;
 }
 
-void _ZFP_ZFMEM_logNew(void *p, const char *action, size_t size, const char *file, const char *func, int line) {
-    zfstlstring hint;
-    _ZFP_ZFMEM_hint(hint, action, size, file, func, line);
-    #if _ZFP_ZFMEM_LOG_VERBOSE
-    _ZFP_ZFMemLog("%p %s", p, hint.c_str());
-    #endif
+void _ZFP_ZFMEM_LOG_logNew(void *p, const char *action, size_t size, const char *file, const char *func, int line) {
+    zfstlmap<void *, _ZFP_ZFMEM_LOG_Info> &d = _ZFP_ZFMEM_LOG_d();
+    _ZFP_ZFMEM_LOG_Info &info = d[p];
+    info.size = size;
+    info.hint.clear();
+    _ZFP_ZFMEM_LOG_hint(info.hint, action, size, file, func, line);
 
-    zfimplmap<void *, zfstlstring> &d = _ZFP_ZFMEM_d();
-    d[p] = hint;
+    #if _ZFP_ZFMEM_LOG_VERBOSE
+    _ZFP_ZFMemLog("%p %s", p, info.hint.c_str());
+    #endif
 }
-void _ZFP_ZFMEM_logDelete(void *p, const char *action, const char *file, const char *func, int line) {
+void _ZFP_ZFMEM_LOG_logDelete(void *p, const char *action, const char *file, const char *func, int line) {
     if(!p) {
         return;
     }
 
     #if _ZFP_ZFMEM_LOG_VERBOSE
     zfstlstring hint;
-    _ZFP_ZFMEM_hint(hint, action, 0, file, func, line);
+    _ZFP_ZFMEM_LOG_hint(hint, action, 0, file, func, line);
     _ZFP_ZFMemLog("%p %s", p, hint.c_str());
     #endif
 
-    zfimplmap<void *, zfstlstring> &d = _ZFP_ZFMEM_d();
+    zfstlmap<void *, _ZFP_ZFMEM_LOG_Info> &d = _ZFP_ZFMEM_LOG_d();
     d.erase(p);
 }
 
-void _ZFP_ZFMEM_printStatus(int threshold /* = 10 */) {
-    zfimplmap<zfstlstring, zfint> m;
-    zfimplmap<void *, zfstlstring> &d = _ZFP_ZFMEM_d();
-    for(zfimplmap<void *, zfstlstring>::iterator it = d.begin(); it != d.end(); ++it) {
+void _ZFP_ZFMEM_LOG_printStatus(int countThreshold /* = 10 */, int sizeThresHold /* = 256 */) {
+    zfstlmap<_ZFP_ZFMEM_LOG_Info, zfint> m;
+    zfstlmap<void *, _ZFP_ZFMEM_LOG_Info> &d = _ZFP_ZFMEM_LOG_d();
+    for(zfstlmap<void *, _ZFP_ZFMEM_LOG_Info>::iterator it = d.begin(); it != d.end(); ++it) {
         ++(m[it->second]);
     }
     _ZFP_ZFMemLog("============================================================");
     zfstldeque<int> countList;
-    zfstldeque<const char *> hintList;
-    for(zfimplmap<zfstlstring, zfint>::iterator it = m.begin(); it != m.end(); ++it) {
-        if(it->second > threshold) {
+    zfstldeque<zfstlstring> hintList;
+    for(zfstlmap<_ZFP_ZFMEM_LOG_Info, zfint>::iterator it = m.begin(); it != m.end(); ++it) {
+        if(it->second >= countThreshold || it->first.size >= (size_t)sizeThresHold) {
             int count = it->second;
-            const char *hint = it->first.c_str();
             size_t index = 0;
             while(index < countList.size() && count < countList[index]) {++index;}
             countList.insert(countList.begin() + index, count);
-            hintList.insert(hintList.begin() + index, hint);
+            hintList.insert(hintList.begin() + index, it->first.hint);
         }
     }
     for(zfstlsize i = 0; i < countList.size(); ++i) {
-        _ZFP_ZFMemLog("%8d %s", countList[i], hintList[i]);
+        _ZFP_ZFMemLog("%8d %s", countList[i], hintList[i].c_str());
     }
+    _ZFP_ZFMemLog("------------------------------------------------------------");
+}
+
+ZFMETHOD_FUNC_DEFINE_2(void, ZFMEM_LOG_printStatus
+        , ZFMP_IN_OPT(zfindex, countThreshold, 10)
+        , ZFMP_IN_OPT(zfindex, sizeThresHold, 256)
+        ) {
+    _ZFP_ZFMEM_LOG_printStatus((int)countThreshold, (int)sizeThresHold);
 }
 
 ZF_NAMESPACE_GLOBAL_END

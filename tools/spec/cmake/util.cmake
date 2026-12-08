@@ -9,7 +9,6 @@ function(zfprojCxxStandard target stdCfg)
 endfunction()
 
 function(zfprojCxxFlags target)
-    add_link_options($<$<CONFIG:Release>:-s>)
     target_compile_options(${target} PRIVATE "$<$<CONFIG:DEBUG>:-DDEBUG>")
     if(MSVC)
         target_compile_options(${target} PRIVATE /EHs- /EHc- /GR-)
@@ -19,6 +18,7 @@ function(zfprojCxxFlags target)
     set_target_properties(${target} PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
     )
 endfunction()
 

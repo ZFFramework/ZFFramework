@@ -133,24 +133,6 @@ ZFLIB_HIDDEN inline void _ZFP_zfdeletePlacement(Type *obj) {obj->~Type();}
     template<typename Type> \
     friend void ZF_NAMESPACE_GLOBAL::_ZFP_zfdeletePlacement(Type *obj);
 
-#if _ZFP_ZFMEM_LOG_LARGE_OBJECT
-    inline void *_ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(void *p, zfindex size) {
-        _ZFP_ZFMEM_LOG_LARGE_OBJECT_action(size);
-        return p;
-    }
-    template<typename T>
-    T *_ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfnew(T *p) {
-        _ZFP_ZFMEM_LOG_LARGE_OBJECT_action(sizeof(T));
-        return p;
-    }
-    #undef zfmalloc
-    #define zfmalloc(size) _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(_ZFP_zfmalloc(size), (size))
-    #undef zfrealloc
-    #define zfrealloc(oldPtr, newSize) _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(_ZFP_zfrealloc((oldPtr), (newSize)), (newSize))
-    #undef zfnew
-    #define zfnew(Type, ...) _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfnew(new (_ZFP_zfmalloc(sizeof(Type))) Type(__VA_ARGS__))
-#endif
-
 // ============================================================
 /** @brief wrapper to memset */
 inline void *zfmemset(void *p, zfint ch, zfindex size) {return memset(p, ch, (size_t)size);}
@@ -218,62 +200,80 @@ T_Element *zfmemmoveObject(T_Element *dst, const T_Element *src, zfindex count) 
 #define ZF_IN_OUT_OPT
 
 // ============================================================
-#if _ZFP_ZFMEM_LOG
-    extern ZFLIB_ZFCore void _ZFP_ZFMEM_printStatus(int threshold = 10);
+#if _ZFP_ZFMEM_LOG_LARGE_OBJECT
+    inline void *_ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(void *p, zfindex size) {
+        _ZFP_ZFMEM_LOG_LARGE_OBJECT_action(size);
+        return p;
+    }
+    template<typename T>
+    T *_ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfnew(T *p) {
+        _ZFP_ZFMEM_LOG_LARGE_OBJECT_action(sizeof(T));
+        return p;
+    }
+    #undef zfmalloc
+    #define zfmalloc(size) _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(_ZFP_zfmalloc(size), (size))
+    #undef zfrealloc
+    #define zfrealloc(oldPtr, newSize) _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(_ZFP_zfrealloc((oldPtr), (newSize)), (newSize))
+    #undef zfnew
+    #define zfnew(Type, ...) _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfnew(new (_ZFP_zfmalloc(sizeof(Type))) Type(__VA_ARGS__))
+#endif
 
-    inline void *_ZFP_ZFMEM_zfmalloc(zfindex size, const char *file, const char *func, int line) {
+#if _ZFP_ZFMEM_LOG
+    extern ZFLIB_ZFCore void _ZFP_ZFMEM_LOG_printStatus(int countThreshold = 10, int sizeThresHold = 256);
+    extern ZFLIB_ZFCore void _ZFP_ZFMEM_LOG_logNew(void *p, const char *action, size_t size, const char *file, const char *func, int line);
+    extern ZFLIB_ZFCore void _ZFP_ZFMEM_LOG_logDelete(void *p, const char *action, const char *file, const char *func, int line);
+
+    inline void *_ZFP_ZFMEM_LOG_zfmalloc(zfindex size, const char *file, const char *func, int line) {
         void *ret = _ZFP_zfmalloc(size);
         #if _ZFP_ZFMEM_LOG_LARGE_OBJECT
             _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(ret, size);
         #endif
-        _ZFP_ZFMEM_logNew(ret, "zfmalloc         ", (size_t)size, file, func, line);
+        _ZFP_ZFMEM_LOG_logNew(ret, "zfmalloc         ", (size_t)size, file, func, line);
         return ret;
     }
     #undef zfmalloc
-    #define zfmalloc(size) _ZFP_ZFMEM_zfmalloc((size), zffalse, __FILE__, __FUNCTION__, __LINE__)
+    #define zfmalloc(size) _ZFP_ZFMEM_LOG_zfmalloc((size), __FILE__, __FUNCTION__, __LINE__)
 
-    inline void *_ZFP_ZFMEM_zfrealloc(void *oldPtr, zfindex newSize, const char *file, const char *func, int line) {
-        _ZFP_ZFMEM_logDelete(oldPtr, "zfreallocD       ", file, func, line);
+    inline void *_ZFP_ZFMEM_LOG_zfrealloc(void *oldPtr, zfindex newSize, const char *file, const char *func, int line) {
+        _ZFP_ZFMEM_LOG_logDelete(oldPtr, "zfreallocD       ", file, func, line);
         void *ret = _ZFP_zfrealloc(oldPtr, newSize);
         #if _ZFP_ZFMEM_LOG_LARGE_OBJECT
             _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc(ret, newSize);
         #endif
-        _ZFP_ZFMEM_logNew(ret, "zfrealloc        ", (size_t)newSize, file, func, line);
+        _ZFP_ZFMEM_LOG_logNew(ret, "zfrealloc        ", (size_t)newSize, file, func, line);
         return ret;
     }
     #undef zfrealloc
-    #define zfrealloc(oldPtr, newSize) _ZFP_ZFMEM_zfrealloc((oldPtr), (newSize), __FILE__, __FUNCTION__, __LINE__)
+    #define zfrealloc(oldPtr, newSize) _ZFP_ZFMEM_LOG_zfrealloc((oldPtr), (newSize), __FILE__, __FUNCTION__, __LINE__)
 
     #undef zffree
-    #define zffree(ptr) _ZFP_zffree(_ZFP_ZFMEM_delete((ptr), "zffree           "))
+    #define zffree(ptr) _ZFP_zffree(_ZFP_ZFMEM_LOG_delete((ptr), "zffree           "))
 
-    extern ZFLIB_ZFCore void _ZFP_ZFMEM_logNew(void *p, const char *action, size_t size, const char *file, const char *func, int line);
-    extern ZFLIB_ZFCore void _ZFP_ZFMEM_logDelete(void *p, const char *action, const char *file, const char *func, int line);
     template<typename T>
-    T *_ZFP_ZFMEM_new_action(T *p, const char *action, const char *file, const char *func, int line) {
+    T *_ZFP_ZFMEM_LOG_new_action(T *p, const char *action, const char *file, const char *func, int line) {
         #if _ZFP_ZFMEM_LOG_LARGE_OBJECT
             _ZFP_ZFMEM_LOG_LARGE_OBJECT_action_zfmalloc((void *)p, sizeof(T));
         #endif
-        _ZFP_ZFMEM_logNew((void *)p, action, sizeof(T), file, func, line);
+        _ZFP_ZFMEM_LOG_logNew((void *)p, action, sizeof(T), file, func, line);
         return p;
     }
     template<typename T>
-    T _ZFP_ZFMEM_delete_action(T p, const char *action, const char *file, const char *func, int line) {
-        _ZFP_ZFMEM_logDelete((void *)p, action, file, func, line);
+    T *_ZFP_ZFMEM_LOG_delete_action(T *p, const char *action, const char *file, const char *func, int line) {
+        _ZFP_ZFMEM_LOG_logDelete((void *)p, action, file, func, line);
         return p;
     }
-    #define _ZFP_ZFMEM_new(p, action) _ZFP_ZFMEM_new_action((p), action, __FILE__, __FUNCTION__, __LINE__)
-    #define _ZFP_ZFMEM_delete(p, action) _ZFP_ZFMEM_delete_action((p), action, __FILE__, __FUNCTION__, __LINE__)
+    #define _ZFP_ZFMEM_LOG_new(p, action) _ZFP_ZFMEM_LOG_new_action((p), action, __FILE__, __FUNCTION__, __LINE__)
+    #define _ZFP_ZFMEM_LOG_delete(p, action) _ZFP_ZFMEM_LOG_delete_action((p), action, __FILE__, __FUNCTION__, __LINE__)
 
     #undef zfnew
-    #define zfnew(Type, ...) _ZFP_ZFMEM_new((new (_ZFP_zfmalloc(sizeof(Type))) Type(__VA_ARGS__)), "zfnew            ")
+    #define zfnew(Type, ...) _ZFP_ZFMEM_LOG_new((new (_ZFP_zfmalloc(sizeof(Type))) Type(__VA_ARGS__)), "zfnew            ")
     #undef zfdelete
-    #define zfdelete(instance) _ZFP_zfdelete(_ZFP_ZFMEM_delete((instance), "zfdelete         "))
+    #define zfdelete(instance) _ZFP_zfdelete(_ZFP_ZFMEM_LOG_delete((instance), "zfdelete         "))
 
     #undef zfnewPlacement
-    #define zfnewPlacement(buf, Type, ...) _ZFP_ZFMEM_new((new (buf) Type(__VA_ARGS__)), "zfnewPlacement   ")
+    #define zfnewPlacement(buf, Type, ...) _ZFP_ZFMEM_LOG_new((new (buf) Type(__VA_ARGS__)), "zfnewPlacement   ")
     #undef zfdeletePlacement
-    #define zfdeletePlacement(instance) _ZFP_zfdeletePlacement(_ZFP_ZFMEM_delete((instance), "zfdeletePlacement"))
+    #define zfdeletePlacement(instance) _ZFP_zfdeletePlacement(_ZFP_ZFMEM_LOG_delete((instance), "zfdeletePlacement"))
 #endif
 
 ZF_NAMESPACE_GLOBAL_END
