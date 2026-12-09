@@ -9,11 +9,6 @@ void _ZFP_ZFCallback_executeNullCallback(void) {
     ZFCoreCriticalMessageTrim("try execute a null callback");
 }
 
-ZF_NAMESPACE_BEGIN(ZFGlobalEvent)
-ZFEVENT_GLOBAL(ZFLIB_ZFCore, CallbackClearPrepare)
-ZFEVENT_GLOBAL_REGISTER(CallbackClearPrepare)
-ZF_NAMESPACE_END(ZFGlobalEvent)
-
 // ============================================================
 // _ZFP_ZFCallbackPrivate
 typedef zfimplhashmap<zfstring, zfauto> _ZFP_ZFCallbackTagMap;
@@ -22,6 +17,7 @@ zfclassNotPOD _ZFP_ZFCallbackPrivateExt {
 public:
     zfstring callbackId;
     _ZFP_ZFCallbackTagMap callbackTagMap;
+    ZFCoreArray<ZFListener> callbackClearCb;
 
     zfstring serializableCustomType;
     ZFSerializableData callbackSerializeData;
@@ -31,6 +27,7 @@ public:
     _ZFP_ZFCallbackPrivateExt(void)
     : callbackId()
     , callbackTagMap()
+    , callbackClearCb()
     , serializableCustomType()
     , callbackSerializeData()
     , pathInfo()
@@ -40,112 +37,94 @@ public:
 
 zfclassNotPOD _ZFP_ZFCallbackPrivate {
 public:
-    zfuint refCount;
+    typedef union D {
+        // for ZFCallbackTypeMethod
+        const ZFMethod *callbackMethod;
 
-    struct D {
-        ZFCallbackType callbackType;
-        union {
-            // for ZFCallbackTypeMethod
+        // for ZFCallbackTypeMemberMethod
+        zfclassPOD {
+        public:
+            ZFObject *callbackOwnerObject; // assign only
+            zfuint callbackOwnerObjectRetainFlag;
             const ZFMethod *callbackMethod;
+        } memberType;
 
-            // for ZFCallbackTypeMemberMethod
-            zfclassPOD {
-            public:
-                ZFObject *callbackOwnerObject; // assign only
-                zfuint callbackOwnerObjectRetainFlag;
-                const ZFMethod *callbackMethod;
-            } memberType;
+        // for ZFCallbackTypeRawFunction
+        ZFFuncAddrType callbackRawFunction;
 
-            // for ZFCallbackTypeRawFunction
-            ZFFuncAddrType callbackRawFunction;
-
-            // for ZFCallbackTypeLambda
-            zfclassPOD {
-            public:
-                void *callbackLambdaImpl;
-                _ZFP_ZFCallbackLambdaDeleteCallback callbackLambdaImplDestroy;
-                ZFFuncAddrType callbackLambdaInvoker;
-            } lambdaType;
-        } d;
-        _ZFP_ZFCallbackPrivateExt *ext;
-    };
+        // for ZFCallbackTypeLambda
+        zfclassPOD {
+        public:
+            void *callbackLambdaImpl;
+            _ZFP_ZFCallbackLambdaDeleteCallback callbackLambdaImplDestroy;
+            ZFFuncAddrType callbackLambdaInvoker;
+        } lambdaType;
+    } D;
+public:
+    zfuint refCount;
+    ZFCallbackType callbackType;
     D d;
+    _ZFP_ZFCallbackPrivateExt *ext;
+public:
+    _ZFP_ZFCallbackPrivate(void)
+    : refCount(1)
+    , callbackType(ZFCallbackTypeDummy)
+    , d()
+    , ext(zfnull)
+    {
+    }
 
 public:
     void callbackClear(void) {
-        if(d.ext) {
-            _ZFP_ZFCallbackTagMap::iterator it = d.ext->callbackTagMap.find(zftext("_ZFP_ZFCallbackClearPrepare"));
-            if(it != d.ext->callbackTagMap.end()) {
-                zfautoT<v_ZFObserver> holder = it->second;
-
+        if(this->ext) {
+            if(!this->ext->callbackClearCb.isEmpty()) {
                 zfobj<v_ZFCallback> sender;
                 sender->zfv._ZFP_ZFCallback_d(this);
                 ++(this->refCount);
-
-                holder->zfv.observerNotifyWithSender(sender, ZFGlobalEvent::E_CallbackClearPrepare());
-                d.ext->callbackTagMap.erase(it);
+                ZFArgs zfargsTmp;
+                zfargsTmp.sender(sender);
+                for(zfindex i = 0; i < this->ext->callbackClearCb.count(); ++i) {
+                    this->ext->callbackClearCb[i].execute(zfargsTmp);
+                }
+                this->ext->callbackClearCb.removeAll();
             }
         }
 
+        ZFCallbackType callbackTypeTmp = this->callbackType;
         D dTmp;
+        _ZFP_ZFCallbackPrivateExt *extTmp = this->ext;
         zfmemcpy(&dTmp, &d, sizeof(d));
-        d.callbackType = ZFCallbackTypeDummy;
-        d.ext = zfnull;
+        this->callbackType = ZFCallbackTypeDummy;
+        this->ext = zfnull;
 
-        if(dTmp.ext) {
-            zfpoolDelete(dTmp.ext);
+        if(extTmp) {
+            zfpoolDelete(extTmp);
         }
-        switch(dTmp.callbackType) {
+        switch(callbackTypeTmp) {
             case ZFCallbackTypeMemberMethod:
-                if(dTmp.d.memberType.callbackOwnerObjectRetainFlag != 0) {
-                    zfobjRelease(dTmp.d.memberType.callbackOwnerObject);
+                if(dTmp.memberType.callbackOwnerObjectRetainFlag != 0) {
+                    zfobjRelease(dTmp.memberType.callbackOwnerObject);
                 }
                 break;
             case ZFCallbackTypeLambda:
-                if(dTmp.d.lambdaType.callbackLambdaImplDestroy) {
-                    dTmp.d.lambdaType.callbackLambdaImplDestroy(dTmp.d.lambdaType.callbackLambdaImpl);
+                if(dTmp.lambdaType.callbackLambdaImplDestroy) {
+                    dTmp.lambdaType.callbackLambdaImplDestroy(dTmp.lambdaType.callbackLambdaImpl);
                 }
                 break;
             default:
                 break;
         }
     }
-    void callbackClearPrepareAdd(
-            ZF_IN const ZFListener &observer
-            , ZF_IN_OPT ZFLevel observerLevel = ZFLevelAppNormal
-            ) {
-        if(d.ext == zfnull) {
-            d.ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
+    void callbackClearPrepareAdd(ZF_IN const ZFListener &observer) {
+        if(this->ext == zfnull) {
+            this->ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
         }
-        _ZFP_ZFCallbackTagMap::iterator it;
-        if(d.ext->callbackTagMap.iterAccess(it, zftext("_ZFP_ZFCallbackClearPrepare"))) {
-            v_ZFObserver *holder = it->second;
-            holder->zfv.observerAdd(ZFGlobalEvent::E_CallbackClearPrepare(), observer, observerLevel);
-        }
-        else {
-            zfobj<v_ZFObserver> holder;
-            it->second = holder;
-            holder->zfv.observerAdd(ZFGlobalEvent::E_CallbackClearPrepare(), observer, observerLevel);
-        }
+        this->ext->callbackClearCb.add(observer);
     }
     void callbackClearPrepareRemove(ZF_IN const ZFListener &observer) {
-        if(d.ext) {
-            _ZFP_ZFCallbackTagMap::iterator it = d.ext->callbackTagMap.find(zftext("_ZFP_ZFCallbackClearPrepare"));
-            if(it != d.ext->callbackTagMap.end()) {
-                v_ZFObserver *holder = it->second;
-                holder->zfv.observerRemove(ZFGlobalEvent::E_CallbackClearPrepare(), observer);
-                if(!holder->zfv.observerHasAdd()) {
-                    d.ext->callbackTagMap.erase(it);
-                }
-            }
+        if(this->ext) {
+            this->ext->callbackClearCb.removeElement(observer);
         }
-    }
-
-public:
-    _ZFP_ZFCallbackPrivate(void)
-    : refCount(1)
-    , d()
-    {
     }
 };
 
@@ -206,8 +185,8 @@ ZFCallback ZFCallback::_ZFP_ZFCallbackCreateMethod(ZF_IN const ZFMethod *callbac
     ZFCoreAssertWithMessageTrim(callbackMethod->methodType() == ZFMethodTypeStatic,
         "[ZFCallback] method \"%s\" is not class static member type",
         callbackMethod);
-    callback.d->d.callbackType = ZFCallbackTypeMethod;
-    callback.d->d.d.callbackMethod = callbackMethod;
+    callback.d->callbackType = ZFCallbackTypeMethod;
+    callback.d->d.callbackMethod = callbackMethod;
     return callback;
 }
 ZFCallback ZFCallback::_ZFP_ZFCallbackCreateMemberMethod(
@@ -227,18 +206,18 @@ ZFCallback ZFCallback::_ZFP_ZFCallbackCreateMemberMethod(
         "[ZFCallback] object %s has no such method \"%s\"",
         callbackOwnerObject->objectInfoOfInstance(),
         callbackMethod);
-    callback.d->d.callbackType = ZFCallbackTypeMemberMethod;
-    callback.d->d.d.memberType.callbackOwnerObject = callbackOwnerObject;
-    callback.d->d.d.memberType.callbackMethod = callbackMethod;
-    callback.d->d.d.memberType.callbackOwnerObjectRetainFlag = 0;
+    callback.d->callbackType = ZFCallbackTypeMemberMethod;
+    callback.d->d.memberType.callbackOwnerObject = callbackOwnerObject;
+    callback.d->d.memberType.callbackMethod = callbackMethod;
+    callback.d->d.memberType.callbackOwnerObjectRetainFlag = 0;
     return callback;
 }
 ZFCallback ZFCallback::_ZFP_ZFCallbackCreateRawFunction(ZF_IN ZFFuncAddrType callbackRawFunction) {
     ZFCallback callback;
     callback.d = zfpoolNew(_ZFP_ZFCallbackPrivate);
     ZFCoreAssertWithMessageTrim(callbackRawFunction, "[ZFCallback] invalid function address");
-    callback.d->d.callbackType = ZFCallbackTypeRawFunction;
-    callback.d->d.d.callbackRawFunction = callbackRawFunction;
+    callback.d->callbackType = ZFCallbackTypeRawFunction;
+    callback.d->d.callbackRawFunction = callbackRawFunction;
     return callback;
 }
 ZFCallback ZFCallback::_ZFP_ZFCallbackCreateLambda(
@@ -248,10 +227,10 @@ ZFCallback ZFCallback::_ZFP_ZFCallbackCreateLambda(
         ) {
     ZFCallback callback;
     callback.d = zfpoolNew(_ZFP_ZFCallbackPrivate);
-    callback.d->d.callbackType = ZFCallbackTypeLambda;
-    callback.d->d.d.lambdaType.callbackLambdaImpl = callbackLambdaImpl;
-    callback.d->d.d.lambdaType.callbackLambdaImplDestroy = callbackLambdaImplDestroy;
-    callback.d->d.d.lambdaType.callbackLambdaInvoker = callbackLambdaInvoker;
+    callback.d->callbackType = ZFCallbackTypeLambda;
+    callback.d->d.lambdaType.callbackLambdaImpl = callbackLambdaImpl;
+    callback.d->d.lambdaType.callbackLambdaImplDestroy = callbackLambdaImplDestroy;
+    callback.d->d.lambdaType.callbackLambdaInvoker = callbackLambdaInvoker;
     return callback;
 }
 
@@ -294,28 +273,28 @@ void ZFCallback::objectInfoT(ZF_IN_OUT zfstring &ret) const {
 ZFCompareResult ZFCallback::objectCompare(ZF_IN const ZFCallback &ref) const {
     if(d == ref.d
             || (zftrue
-                && (d == zfnull || d->d.callbackType == ZFCallbackTypeDummy)
-                && (ref.d == zfnull || ref.d->d.callbackType == ZFCallbackTypeDummy)
+                && (d == zfnull || d->callbackType == ZFCallbackTypeDummy)
+                && (ref.d == zfnull || ref.d->callbackType == ZFCallbackTypeDummy)
                 )
                 ) {
         return ZFCompareEqual;
     }
-    else if(d && ref.d && d->d.callbackType == ref.d->d.callbackType) {
+    else if(d && ref.d && d->callbackType == ref.d->callbackType) {
         _ZFP_ZFCallbackPrivate &d0 = *d;
         _ZFP_ZFCallbackPrivate &d1 = *(ref.d);
-        switch(d0.d.callbackType) {
+        switch(d0.callbackType) {
             case ZFCallbackTypeMethod:
                 return zftrue
-                    && d0.d.d.callbackMethod == d1.d.d.callbackMethod
+                    && d0.d.callbackMethod == d1.d.callbackMethod
                     ? ZFCompareEqual : ZFCompareUncomparable;
             case ZFCallbackTypeMemberMethod:
                 return zftrue
-                    && d0.d.d.memberType.callbackOwnerObject == d1.d.d.memberType.callbackOwnerObject
-                    && d0.d.d.memberType.callbackMethod == d1.d.d.memberType.callbackMethod
+                    && d0.d.memberType.callbackOwnerObject == d1.d.memberType.callbackOwnerObject
+                    && d0.d.memberType.callbackMethod == d1.d.memberType.callbackMethod
                     ? ZFCompareEqual : ZFCompareUncomparable;
             case ZFCallbackTypeRawFunction:
                 return zftrue
-                    && d0.d.d.callbackRawFunction == d1.d.d.callbackRawFunction
+                    && d0.d.callbackRawFunction == d1.d.callbackRawFunction
                     ? ZFCompareEqual : ZFCompareUncomparable;
             case ZFCallbackTypeLambda:
             case ZFCallbackTypeDummy:
@@ -345,13 +324,10 @@ void ZFCallback::callbackClear(void) {
         dTmp->callbackClear();
     }
 }
-void ZFCallback::callbackClearPrepareAdd(
-        ZF_IN const ZFListener &observer
-        , ZF_IN_OPT ZFLevel observerLevel /* = ZFLevelAppNormal */
-        ) const {
+void ZFCallback::callbackClearPrepareAdd(ZF_IN const ZFListener &observer) const {
     ZFCoreMutexLocker();
     if(d) {
-        d->callbackClearPrepareAdd(observer, observerLevel);
+        d->callbackClearPrepareAdd(observer);
     }
 }
 void ZFCallback::callbackClearPrepareRemove(ZF_IN const ZFListener &observer) const {
@@ -366,13 +342,13 @@ void ZFCallback::callbackId(ZF_IN const zfstring &callbackId) {
     if(d == zfnull) {
         d = zfpoolNew(_ZFP_ZFCallbackPrivate);
     }
-    if(d->d.ext == zfnull) {
-        d->d.ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
+    if(d->ext == zfnull) {
+        d->ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
     }
-    d->d.ext->callbackId = callbackId;
+    d->ext->callbackId = callbackId;
 }
 const zfstring &ZFCallback::callbackId(void) const {
-    return (d && d->d.ext ? d->d.ext->callbackId : zfstring::Empty());
+    return (d && d->ext ? d->ext->callbackId : zfstring::Empty());
 }
 
 zfidentity ZFCallback::callbackHash(void) const {
@@ -390,11 +366,11 @@ void ZFCallback::callbackTag(
     if(d == zfnull) {
         d = zfpoolNew(_ZFP_ZFCallbackPrivate);
     }
-    if(d->d.ext == zfnull) {
-        d->d.ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
+    if(d->ext == zfnull) {
+        d->ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
     }
 
-    _ZFP_ZFCallbackTagMap &m = d->d.ext->callbackTagMap;
+    _ZFP_ZFCallbackTagMap &m = d->ext->callbackTagMap;
     if(tag) {
         m[key].zfunsafe_assign(tag);
     }
@@ -403,9 +379,9 @@ void ZFCallback::callbackTag(
     }
 }
 zfany ZFCallback::callbackTag(ZF_IN const zfstring &key) const {
-    if(d && d->d.ext && key) {
+    if(d && d->ext && key) {
         ZFCoreMutexLocker();
-        _ZFP_ZFCallbackTagMap &m = d->d.ext->callbackTagMap;
+        _ZFP_ZFCallbackTagMap &m = d->ext->callbackTagMap;
         _ZFP_ZFCallbackTagMap::iterator it = m.find(key);
         if(it != m.end()) {
             return it->second;
@@ -417,9 +393,9 @@ void ZFCallback::callbackTagGetAllKeyValue(
         ZF_IN_OUT ZFCoreArray<zfstring> &allKey
         , ZF_IN_OUT ZFCoreArray<zfauto> &allValue
         ) const {
-    if(d && d->d.ext) {
+    if(d && d->ext) {
         ZFCoreMutexLocker();
-        _ZFP_ZFCallbackTagMap &m = d->d.ext->callbackTagMap;
+        _ZFP_ZFCallbackTagMap &m = d->ext->callbackTagMap;
         allKey.capacity(allKey.count() + m.size());
         allValue.capacity(allValue.count() + m.size());
         for(_ZFP_ZFCallbackTagMap::iterator it = m.begin(); it != m.end(); ++it) {
@@ -429,9 +405,9 @@ void ZFCallback::callbackTagGetAllKeyValue(
     }
 }
 zfauto ZFCallback::callbackTagRemoveAndGet(ZF_IN const zfstring &key) {
-    if(d && d->d.ext && key) {
+    if(d && d->ext && key) {
         ZFCoreMutexLocker();
-        _ZFP_ZFCallbackTagMap &m = d->d.ext->callbackTagMap;
+        _ZFP_ZFCallbackTagMap &m = d->ext->callbackTagMap;
         _ZFP_ZFCallbackTagMap::iterator it = m.find(key);
         if(it != m.end()) {
             zfauto ret = it->second;
@@ -442,61 +418,61 @@ zfauto ZFCallback::callbackTagRemoveAndGet(ZF_IN const zfstring &key) {
     return zfnull;
 }
 void ZFCallback::callbackTagRemoveAll(void) {
-    if(d && d->d.ext && !d->d.ext->callbackTagMap.empty()) {
+    if(d && d->ext && !d->ext->callbackTagMap.empty()) {
         ZFCoreMutexLocker();
         _ZFP_ZFCallbackTagMap tmp;
-        tmp.swap(d->d.ext->callbackTagMap);
+        tmp.swap(d->ext->callbackTagMap);
     }
 }
 
 ZFCallbackType ZFCallback::callbackType(void) const {
-    return (d ? d->d.callbackType : ZFCallbackTypeDummy);
+    return (d ? d->callbackType : ZFCallbackTypeDummy);
 }
 
 zfany ZFCallback::callbackOwnerObject(void) const {
-    return (d && d->d.callbackType == ZFCallbackTypeMemberMethod ? d->d.d.memberType.callbackOwnerObject : zfnull);
+    return (d && d->callbackType == ZFCallbackTypeMemberMethod ? d->d.memberType.callbackOwnerObject : zfnull);
 }
 
 const ZFMethod *ZFCallback::callbackMethod(void) const {
-    switch(d ? d->d.callbackType : ZFCallbackTypeDummy) {
+    switch(d ? d->callbackType : ZFCallbackTypeDummy) {
         case ZFCallbackTypeMethod:
-            return d->d.d.callbackMethod;
+            return d->d.callbackMethod;
         case ZFCallbackTypeMemberMethod:
-            return d->d.d.memberType.callbackMethod;
+            return d->d.memberType.callbackMethod;
         default:
             return zfnull;
     }
 }
 
 ZFFuncAddrType ZFCallback::callbackRawFunction(void) const {
-    return (d && d->d.callbackType == ZFCallbackTypeRawFunction ? d->d.d.callbackRawFunction : zfnull);
+    return (d && d->callbackType == ZFCallbackTypeRawFunction ? d->d.callbackRawFunction : zfnull);
 }
 
 void *ZFCallback::callbackLambdaImpl(void) const {
-    return d && d->d.callbackType == ZFCallbackTypeLambda ? d->d.d.lambdaType.callbackLambdaImpl : zfnull;
+    return d && d->callbackType == ZFCallbackTypeLambda ? d->d.lambdaType.callbackLambdaImpl : zfnull;
 }
 ZFFuncAddrType ZFCallback::callbackLambdaInvoker(void) const {
-    return d && d->d.callbackType == ZFCallbackTypeLambda ? d->d.d.lambdaType.callbackLambdaInvoker : zfnull;
+    return d && d->callbackType == ZFCallbackTypeLambda ? d->d.lambdaType.callbackLambdaInvoker : zfnull;
 }
 void ZFCallback::_ZFP_ZFCallback_callbackLambdaInvoker(ZF_IN ZFFuncAddrType v) const {
-    d->d.d.lambdaType.callbackLambdaInvoker = v;
+    d->d.lambdaType.callbackLambdaInvoker = v;
 }
 
 void ZFCallback::callbackOwnerObjectRetain(void) const {
     ZFCoreMutexLocker();
-    if(d && d->d.callbackType == ZFCallbackTypeMemberMethod && d->d.d.memberType.callbackOwnerObject) {
-        ++(d->d.d.memberType.callbackOwnerObjectRetainFlag);
-        if(d->d.d.memberType.callbackOwnerObjectRetainFlag == 1) {
-            zfunsafe_zfobjRetain(d->d.d.memberType.callbackOwnerObject);
+    if(d && d->callbackType == ZFCallbackTypeMemberMethod && d->d.memberType.callbackOwnerObject) {
+        ++(d->d.memberType.callbackOwnerObjectRetainFlag);
+        if(d->d.memberType.callbackOwnerObjectRetainFlag == 1) {
+            zfunsafe_zfobjRetain(d->d.memberType.callbackOwnerObject);
         }
     }
 }
 void ZFCallback::callbackOwnerObjectRelease(void) const {
     ZFCoreMutexLocker();
-    if(d && d->d.callbackType == ZFCallbackTypeMemberMethod && d->d.d.memberType.callbackOwnerObjectRetainFlag > 0) {
-        --(d->d.d.memberType.callbackOwnerObjectRetainFlag);
-        if(d->d.d.memberType.callbackOwnerObjectRetainFlag == 0) {
-            zfobjRelease(d->d.d.memberType.callbackOwnerObject);
+    if(d && d->callbackType == ZFCallbackTypeMemberMethod && d->d.memberType.callbackOwnerObjectRetainFlag > 0) {
+        --(d->d.memberType.callbackOwnerObjectRetainFlag);
+        if(d->d.memberType.callbackOwnerObjectRetainFlag == 0) {
+            zfobjRelease(d->d.memberType.callbackOwnerObject);
         }
     }
 }
@@ -506,36 +482,36 @@ void ZFCallback::callbackSerializeType(ZF_IN const zfstring &customType) {
     if(d == zfnull) {
         d = zfpoolNew(_ZFP_ZFCallbackPrivate);
     }
-    if(d->d.ext == zfnull) {
-        d->d.ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
+    if(d->ext == zfnull) {
+        d->ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
     }
-    d->d.ext->serializableCustomType = customType;
+    d->ext->serializableCustomType = customType;
 }
 const zfstring &ZFCallback::callbackSerializeType(void) const {
-    return d && d->d.ext ? d->d.ext->serializableCustomType : zfstring::Empty();
+    return d && d->ext ? d->ext->serializableCustomType : zfstring::Empty();
 }
 void ZFCallback::callbackSerializeData(ZF_IN const ZFSerializableData &customData) {
     if(customData == zfnull) {
-        if(d && d->d.ext) {
-            d->d.ext->callbackSerializeData = zfnull;
+        if(d && d->ext) {
+            d->ext->callbackSerializeData = zfnull;
         }
     }
     else {
         if(d == zfnull) {
             d = zfpoolNew(_ZFP_ZFCallbackPrivate);
         }
-        if(d->d.ext == zfnull) {
-            d->d.ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
+        if(d->ext == zfnull) {
+            d->ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
         }
-        d->d.ext->callbackSerializeData = customData;
+        d->ext->callbackSerializeData = customData;
     }
 }
 ZFSerializableData ZFCallback::callbackSerializeData(void) const {
-    return (d && d->d.ext ? d->d.ext->callbackSerializeData : ZFSerializableData());
+    return (d && d->ext ? d->ext->callbackSerializeData : ZFSerializableData());
 }
 
 ZFPathInfo ZFCallback::pathInfo(void) const {
-    return (d && d->d.ext ? d->d.ext->pathInfo : ZFPathInfo());
+    return (d && d->ext ? d->ext->pathInfo : ZFPathInfo());
 }
 void ZFCallback::pathInfo(ZF_IN const ZFPathInfo &pathInfo) {
     ZFCoreMutexLocker();
@@ -543,14 +519,14 @@ void ZFCallback::pathInfo(ZF_IN const ZFPathInfo &pathInfo) {
         if(d == zfnull) {
             d = zfpoolNew(_ZFP_ZFCallbackPrivate);
         }
-        if(d->d.ext == zfnull) {
-            d->d.ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
+        if(d->ext == zfnull) {
+            d->ext = zfpoolNew(_ZFP_ZFCallbackPrivateExt);
         }
-        d->d.ext->pathInfo = pathInfo;
+        d->ext->pathInfo = pathInfo;
     }
     else {
-        if(d && d->d.ext) {
-            d->d.ext->pathInfo = zfnull;
+        if(d && d->ext) {
+            d->ext->pathInfo = zfnull;
         }
     }
 }
@@ -611,8 +587,10 @@ void ZFCallbackWeakRef::set(ZF_IN const ZFCallback &v) {
 void ZFCallbackWeakRef::set(ZF_IN const zfnullT &v) {
     if(d) {
         ZFCoreMutexLocker();
-        d->callbackClearPrepareRemove(this->c);
-        d = zfnull;
+        if(d) {
+            d->callbackClearPrepareRemove(this->c);
+            d = zfnull;
+        }
     }
 }
 

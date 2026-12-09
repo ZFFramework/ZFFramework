@@ -2,8 +2,8 @@
 
 ZF_NAMESPACE_GLOBAL_BEGIN
 
-zfclass _ZFP_ZFAniGroupChildData : zfextend ZFObject {
-    ZFOBJECT_DECLARE(_ZFP_ZFAniGroupChildData, ZFObject)
+zfclass _ZFP_I_ZFAniGroupChildData : zfextend ZFObject {
+    ZFOBJECT_DECLARE(_ZFP_I_ZFAniGroupChildData, ZFObject)
     ZFPROPERTY_RETAIN(zfanyT<ZFAnimation>, child)
     ZFPROPERTY_ASSIGN(zfweak, childTarget)
     ZFPROPERTY_ASSIGN(zftimet, childDuration)
@@ -15,7 +15,6 @@ public:
         ZFObjectInfoT(ret, this->child());
     }
 };
-ZFOBJECT_REGISTER(_ZFP_ZFAniGroupChildData)
 
 // ============================================================
 // _ZFP_ZFAniGroupPrivate
@@ -24,13 +23,13 @@ zfclass _ZFP_ZFAniGroupPrivate : zfextend ZFObject {
 
 public:
     ZFAniGroup *pimplOwner;
-    zfobj<ZFArray> childDatas; // _ZFP_ZFAniGroupChildData
+    zfobj<ZFArray> childDatas; // _ZFP_I_ZFAniGroupChildData
 private:
     /*
      * for parallel group, stores all running child
      * for serial group, stores running child and all child to run
      */
-    zfobj<ZFArray> childBuf; // _ZFP_ZFAniGroupChildData
+    zfobj<ZFArray> childBuf; // _ZFP_I_ZFAniGroupChildData
     ZFListener cachedOnStartListener;
     ZFListener cachedOnStopListener;
     zfobj<ZFArray> childDelayTimers; // ZFTimer
@@ -77,12 +76,12 @@ public:
                 for(zfindex i = 0; i < childToStop->count(); ++i) {
                     this->childCleanup(childToStop->get(i));
                 }
-                _ZFP_ZFAniGroupChildData *childData = childToStop->getFirst();
+                _ZFP_I_ZFAniGroupChildData *childData = childToStop->getFirst();
                 childData->child()->stop();
             }
             else {
                 for(zfindex i = 0; i < childToStop->count(); ++i) {
-                    _ZFP_ZFAniGroupChildData *childData = childToStop->get(i);
+                    _ZFP_I_ZFAniGroupChildData *childData = childToStop->get(i);
                     this->childCleanup(childData);
                     childData->child()->stop();
                 }
@@ -96,34 +95,34 @@ private:
         zfobj<ZFArray> tmpArray(this->childDatas);
         this->childBuf->addFrom(this->childDatas);
         for(zfindex i = 0; aniId == this->pimplOwner->aniId() && i < tmpArray->count(); ++i) {
-            _ZFP_ZFAniGroupChildData *childData = tmpArray->get(i);
+            _ZFP_I_ZFAniGroupChildData *childData = tmpArray->get(i);
             this->childSetup(childData);
             childData->child()->start();
         }
     }
     void doStartQueue(void) {
         this->childBuf->addFrom(this->childDatas);
-        _ZFP_ZFAniGroupChildData *childData = this->childBuf->getFirst();
+        _ZFP_I_ZFAniGroupChildData *childData = this->childBuf->getFirst();
         this->childSetup(childData);
         childData->child()->start();
     }
 
 private:
-    void childSetup(ZF_IN _ZFP_ZFAniGroupChildData *childData) {
+    void childSetup(ZF_IN _ZFP_I_ZFAniGroupChildData *childData) {
         childData->child()->observerAdd(ZFAnimation::E_AniOnStart(), this->cachedOnStartListener);
         childData->child()->observerAdd(ZFAnimation::E_AniOnStop(), this->cachedOnStopListener);
     }
-    void childCleanup(ZF_IN _ZFP_ZFAniGroupChildData *childData) {
+    void childCleanup(ZF_IN _ZFP_I_ZFAniGroupChildData *childData) {
         childData->child()->observerRemove(ZFAnimation::E_AniOnStart(), this->cachedOnStartListener);
         childData->child()->observerRemove(ZFAnimation::E_AniOnStop(), this->cachedOnStopListener);
     }
 private:
-    _ZFP_ZFAniGroupChildData *checkChild(
+    _ZFP_I_ZFAniGroupChildData *checkChild(
             ZF_IN ZFObject *childAni
             , ZF_IN zfbool autoRemove = zffalse
             ) {
         for(zfindex i = 0; i < this->childBuf->count(); ++i) {
-            _ZFP_ZFAniGroupChildData *tmp = this->childBuf->get(i);
+            _ZFP_I_ZFAniGroupChildData *tmp = this->childBuf->get(i);
             if(tmp->child() == childAni) {
                 if(autoRemove) { // retained in childDatas, safe to be removed directly
                     this->childBuf->remove(i);
@@ -137,7 +136,7 @@ private:
     ZFMETHOD_INLINE_1(void, onChildStart_group
             , ZFMP_IN(const ZFArgs &, zfargs)
             ) {
-        _ZFP_ZFAniGroupChildData *childData = this->checkChild(zfargs.sender());
+        _ZFP_I_ZFAniGroupChildData *childData = this->checkChild(zfargs.sender());
         if(childData == zfnull) {
             return;
         }
@@ -146,7 +145,7 @@ private:
     ZFMETHOD_INLINE_1(void, onChildStop_group
             , ZFMP_IN(const ZFArgs &, zfargs)
             ) {
-        _ZFP_ZFAniGroupChildData *childData = this->checkChild(zfargs.sender(), ZF_HINT("autoRemove")zftrue);
+        _ZFP_I_ZFAniGroupChildData *childData = this->checkChild(zfargs.sender(), ZF_HINT("autoRemove")zftrue);
         if(childData == zfnull) {
             return;
         }
@@ -160,7 +159,7 @@ private:
     ZFMETHOD_INLINE_1(void, onChildStart_queue
             , ZFMP_IN(const ZFArgs &, zfargs)
             ) {
-        _ZFP_ZFAniGroupChildData *childData = this->childBuf->getFirst();
+        _ZFP_I_ZFAniGroupChildData *childData = this->childBuf->getFirst();
         if(childData == zfnull || childData->child() != zfargs.sender()) {
             return;
         }
@@ -169,7 +168,7 @@ private:
     ZFMETHOD_INLINE_1(void, onChildStop_queue
             , ZFMP_IN(const ZFArgs &, zfargs)
             ) {
-        zfautoT<_ZFP_ZFAniGroupChildData> childData = this->childBuf->getFirst();
+        zfautoT<_ZFP_I_ZFAniGroupChildData> childData = this->childBuf->getFirst();
         if(childData == zfnull || childData->child() != zfargs.sender()) {
             return;
         }
@@ -390,7 +389,7 @@ ZFMETHOD_DEFINE_2(ZFAniGroup, void, child
         return;
     }
     ZFCoreAssertWithMessage(!this->started(), "you must not modify child animation while group is running");
-    zfobj<_ZFP_ZFAniGroupChildData> childData;
+    zfobj<_ZFP_I_ZFAniGroupChildData> childData;
     childData->child(ani);
     d->childDatas->add(childData, index);
 }
@@ -400,7 +399,7 @@ ZFMETHOD_DEFINE_0(ZFAniGroup, zfindex, childCount) {
 ZFMETHOD_DEFINE_1(ZFAniGroup, zfanyT<ZFAnimation>, childAt
         , ZFMP_IN(zfindex, index)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     return childData->child();
 }
 ZFMETHOD_DEFINE_1(ZFAniGroup, void, childRemoveAt
@@ -417,42 +416,42 @@ ZFMETHOD_DEFINE_0(ZFAniGroup, void, childRemoveAll) {
 ZFMETHOD_DEFINE_1(ZFAniGroup, zfany, childTargetAt
         , ZFMP_IN(zfindex , index)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     return childData->childTarget();
 }
 ZFMETHOD_DEFINE_2(ZFAniGroup, void, childTargetAt
         , ZFMP_IN(zfindex , index)
         , ZFMP_IN(zfany, target)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     childData->childTarget(target);
 }
 
 ZFMETHOD_DEFINE_1(ZFAniGroup, zftimet, childDurationAt
         , ZFMP_IN(zfindex , index)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     return childData->childDuration();
 }
 ZFMETHOD_DEFINE_2(ZFAniGroup, void, childDurationAt
         , ZFMP_IN(zfindex , index)
         , ZFMP_IN(zftimet, duration)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     childData->childDuration(duration);
 }
 
 ZFMETHOD_DEFINE_1(ZFAniGroup, zfautoT<ZFCurve>, childCurveAt
         , ZFMP_IN(zfindex , index)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     return childData->childCurve();
 }
 ZFMETHOD_DEFINE_2(ZFAniGroup, void, childCurveAt
         , ZFMP_IN(zfindex , index)
         , ZFMP_IN(ZFCurve *, curve)
         ) {
-    _ZFP_ZFAniGroupChildData *childData = d->childDatas->get(index);
+    _ZFP_I_ZFAniGroupChildData *childData = d->childDatas->get(index);
     childData->childCurve(curve);
 }
 

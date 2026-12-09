@@ -54,7 +54,6 @@ public:
             , ZFMP_IN(zfindex, count)
             )
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFAndroidInput)
 
 ZFMETHOD_DEFINE_2(_ZFP_I_ZFAndroidInput, zfindex, onInput
         , ZFMP_OUT(void *, buf)

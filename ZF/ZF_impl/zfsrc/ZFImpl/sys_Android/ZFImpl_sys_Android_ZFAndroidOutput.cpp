@@ -54,7 +54,6 @@ public:
             , ZFMP_IN_OPT(zfindex, count, zfindexMax())
             )
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFAndroidOutput)
 
 ZFMETHOD_DEFINE_2(_ZFP_I_ZFAndroidOutput, zfindex, onOutput
         , ZFMP_OUT(const void *, buf)

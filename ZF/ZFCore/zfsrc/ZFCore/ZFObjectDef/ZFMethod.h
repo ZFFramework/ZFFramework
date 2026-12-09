@@ -396,14 +396,14 @@ public:
      */
     inline const zfstring &paramTypeIdAt(ZF_IN zfindex index) const {
         ZFCoreAssert(index < this->paramCount());
-        return this->_ZFP_ZFMethod_paramTypeIdList()[index];
+        return _paramTypeIdList()[index];
     }
     /**
      * @brief get the method's param name at index, may be null if not specified, usually for debug use
      */
     inline const zfstring &paramNameAt(ZF_IN zfindex index) const {
         ZFCoreAssert(index < this->paramCount());
-        return this->_ZFP_ZFMethod_paramNameList()[index];
+        return _paramNameList()[index];
     }
     /**
      * @brief get the method's param name at index, return a fixed name if not specified
@@ -680,12 +680,6 @@ public:
     inline _ZFP_ZFMethodPrivate *_ZFP_ZFMethod_ext(void) const {
         return _ext;
     }
-    inline ZFSigName *_ZFP_ZFMethod_paramTypeIdList(void) const {
-        return _paramBuf;
-    }
-    inline ZFSigName *_ZFP_ZFMethod_paramNameList(void) const {
-        return _paramBuf + ZFMETHOD_MAX_PARAM;
-    }
     void _ZFP_ZFMethod_ownerProperty(ZF_IN const ZFProperty *ownerProperty) const {
         this->_ZFP_ZFMethod_removeConst()->_ownerProperty = ownerProperty;
     }
@@ -726,6 +720,13 @@ private:
 
     // for func type
     ZFSigName _methodNamespace;
+private:
+    inline ZFSigName *_paramTypeIdList(void) const {
+        return _paramBuf;
+    }
+    inline ZFSigName *_paramNameList(void) const {
+        return _paramBuf + _paramCount;
+    }
 };
 
 // ============================================================

@@ -13,8 +13,8 @@ public:
     zfuint refCount;
     zfbool once;
     zfidentity eventId;
-    ZFListener observer;
     ZFLevel observerLevel;
+    ZFListener observer;
 public:
     explicit _ZFP_ZFObserverData(
             ZF_IN zfidentity eventId
@@ -25,8 +25,8 @@ public:
     : refCount(1)
     , once(once)
     , eventId(eventId)
-    , observer(observer)
     , observerLevel(observerLevel)
+    , observer(observer)
     {
     }
 private:
@@ -39,7 +39,7 @@ typedef zfimplhashmap<zfidentity, zfstlvector<_ZFP_ZFObserverData *> > _ZFP_ZFOb
 zfclassPOD _ZFP_ZFObserverAttachState {
 public:
     zfuint *flag;
-    zft_zfuint flagBit;
+    zfuint flagBit;
 };
 typedef zfimplhashmap<zfidentity, zfstlvector<_ZFP_ZFObserverAttachState> > _ZFP_ZFObserverAttachStateMapType;
 

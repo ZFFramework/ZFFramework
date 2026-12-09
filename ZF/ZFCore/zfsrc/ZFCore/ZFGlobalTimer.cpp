@@ -42,7 +42,6 @@ protected:
         }
     }
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFGlobalTimer)
 
 // ============================================================
 zftimet _ZFP_ZFGlobalTimerIntervalDefault = 30;

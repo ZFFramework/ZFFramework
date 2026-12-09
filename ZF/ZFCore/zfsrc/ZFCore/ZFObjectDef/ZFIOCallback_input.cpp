@@ -235,7 +235,6 @@ public:
     ZFMETHOD_DECLARE_0(zfindex, ioTell)
     ZFMETHOD_DECLARE_0(zfindex, ioSize)
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFInputForBufferUnsafeOwner)
 ZFMETHOD_DEFINE_2(_ZFP_I_ZFInputForBufferUnsafeOwner, zfindex, onInput
         , ZFMP_IN(void *, buf)
         , ZFMP_IN(zfindex, count)

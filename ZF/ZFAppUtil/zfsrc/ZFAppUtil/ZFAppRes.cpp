@@ -237,7 +237,6 @@ private:
         this->fileSize(zfindexMax());
     }
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFAppResData)
 
 ZF_GLOBAL_INITIALIZER_INIT_WITH_LEVEL(ZFAppResDataHolder, ZFLevelZFFrameworkNormal) {
     _cleanupHasRun = zffalse;

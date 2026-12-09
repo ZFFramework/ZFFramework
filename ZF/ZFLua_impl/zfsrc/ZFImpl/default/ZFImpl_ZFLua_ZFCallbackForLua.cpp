@@ -590,7 +590,6 @@ private:
             , ZFMP_IN(const ZFArgs &, zfargs)
             )
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFCallbackForLuaCallback)
 
 ZFMETHOD_DEFINE_1(_ZFP_I_ZFCallbackForLuaCallback, void, luaStateOnDetach
         , ZFMP_IN(const ZFArgs &, zfargs)

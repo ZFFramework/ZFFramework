@@ -128,17 +128,14 @@ void ZFMethod::_ZFP_ZFMethod_init(
 
     // store param data
     if(mp.paramCount > 0) {
-        _paramBuf = (ZFSigName *)zfunsafe_zfpoolMalloc((ZFMETHOD_MAX_PARAM + mp.paramCount) * sizeof(ZFSigName));
+        _paramBuf = (ZFSigName *)zfunsafe_zfpoolMalloc(mp.paramCount * 2 * sizeof(ZFSigName));
 
         ZFSigName *paramTypeIdList = _paramBuf;
-        ZFSigName *paramNameList = paramTypeIdList + ZFMETHOD_MAX_PARAM;
+        ZFSigName *paramNameList = paramTypeIdList + mp.paramCount;
 
         for(zfuint i = 0; i < mp.paramCount; ++i) {
             zfnewPlacement(paramTypeIdList + i, ZFSigName, mp.paramTypeId[i]);
             zfnewPlacement(paramNameList + i, ZFSigName, mp.paramName[i]);
-        }
-        for(zfuint i = mp.paramCount; i < ZFMETHOD_MAX_PARAM; ++i) {
-            zfnewPlacement(paramTypeIdList + i, ZFSigName);
         }
 
         _paramDefaultValueCallbackList = (ZFListener *)zfunsafe_zfpoolMalloc(sizeof(ZFListener) * mp.paramCount);
@@ -204,10 +201,9 @@ ZFMethod::~ZFMethod(void) {
         zfunsafe_zfpoolDelete(_ext);
     }
 
-    // paramTypeIdList : ZFMETHOD_MAX_PARAM, fixed length for performance
-    // paramNameList : paramCount
+    // paramTypeIdList + paramNameList
     if(_paramBuf != zfnull) {
-        for(zfindex i = 0, count = ZFMETHOD_MAX_PARAM + paramCount(); i < count; ++i) {
+        for(zfindex i = 0, count = paramCount() * 2; i < count; ++i) {
             zfdeletePlacement(_paramBuf + i);
         }
         zfunsafe_zfpoolFree(_paramBuf);
@@ -314,17 +310,14 @@ zfbool ZFMethod::paramTypeIdIsMatch(ZF_IN const ZFMethod *method) const {
             ) {
         return zffalse;
     }
-    ZFSigName *paramTypeIdList = method->_ZFP_ZFMethod_paramTypeIdList();
-    return this->paramCount() == 0 || this->paramTypeIdIsMatch(
-              paramTypeIdList[0]
-            , paramTypeIdList[1]
-            , paramTypeIdList[2]
-            , paramTypeIdList[3]
-            , paramTypeIdList[4]
-            , paramTypeIdList[5]
-            , paramTypeIdList[6]
-            , paramTypeIdList[7]
-        );
+    ZFSigName *paramTypeIdList0 = this->_paramTypeIdList();
+    ZFSigName *paramTypeIdList1 = method->_paramTypeIdList();
+    for(zfindex i = 0, count = this->paramCount(); i < count; ++i) {
+        if(paramTypeIdList0[i] != paramTypeIdList1[i]) {
+            return zffalse;
+        }
+    }
+    return zftrue;
 }
 
 zfauto ZFMethod::methodInvoke(

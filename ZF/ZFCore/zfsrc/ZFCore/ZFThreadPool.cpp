@@ -29,7 +29,6 @@ public:
     zfoverride
     virtual void stop(void);
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFThreadPoolTaskData)
 
 zfclassNotPOD _ZFP_ZFThreadPoolPrivate {
 public:

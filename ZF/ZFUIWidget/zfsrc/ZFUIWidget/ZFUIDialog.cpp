@@ -231,7 +231,6 @@ protected:
         }
     }
 };
-ZFOBJECT_REGISTER(_ZFP_I_ZFUIDialogPrivate)
 
 zfclass _ZFP_ZFUIDialogContentHolder : zfextend ZFUIView {
     ZFOBJECT_DECLARE(_ZFP_ZFUIDialogContentHolder, ZFUIView)

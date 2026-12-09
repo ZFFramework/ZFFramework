@@ -4,8 +4,8 @@
 ZF_NAMESPACE_GLOBAL_BEGIN
 
 // ============================================================
-zfclass ZFLIB_ZFUIKit _ZFP_ZFUIRootWindowEmbedNativeViewImpl : zfextend ZFObject, zfimplement ZFUIRootWindowEmbedImpl {
-    ZFOBJECT_DECLARE(_ZFP_ZFUIRootWindowEmbedNativeViewImpl, ZFObject)
+zfclass ZFLIB_ZFUIKit _ZFP_I_ZFUIRootWindowEmbedNativeViewImpl : zfextend ZFObject, zfimplement ZFUIRootWindowEmbedImpl {
+    ZFOBJECT_DECLARE(_ZFP_I_ZFUIRootWindowEmbedNativeViewImpl, ZFObject)
     ZFIMPLEMENT_DECLARE(ZFUIRootWindowEmbedImpl)
 
 public:
@@ -44,13 +44,12 @@ public:
         toHide->nativeWindowEmbedImplDestroy();
     }
 };
-ZFOBJECT_REGISTER(_ZFP_ZFUIRootWindowEmbedNativeViewImpl)
 
 // ============================================================
 ZFMETHOD_DEFINE_1(ZFUIRootWindow, zfautoT<ZFUIRootWindow>, nativeWindowEmbedNativeView
         , ZFMP_IN(void *, nativeParent)
         ) {
-    zfobj<_ZFP_ZFUIRootWindowEmbedNativeViewImpl> embedImpl;
+    zfobj<_ZFP_I_ZFUIRootWindowEmbedNativeViewImpl> embedImpl;
     embedImpl->nativeParent = nativeParent;
     zfautoT<ZFUIRootWindow> ret = ZFUIRootWindow::nativeWindowEmbed(embedImpl);
     ZFUIRootWindow *window = ret;

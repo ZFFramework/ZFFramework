@@ -194,10 +194,7 @@ public:
      * observer's sender would be the #v_ZFCallback,
      * you must not store it for further use
      */
-    zffinal void callbackClearPrepareAdd(
-            ZF_IN const ZFListener &observer
-            , ZF_IN_OPT ZFLevel observerLevel = ZFLevelAppNormal
-            ) const;
+    zffinal void callbackClearPrepareAdd(ZF_IN const ZFListener &observer) const;
     /** @brief see #callbackClear */
     zffinal void callbackClearPrepareRemove(ZF_IN const ZFListener &observer) const;
 

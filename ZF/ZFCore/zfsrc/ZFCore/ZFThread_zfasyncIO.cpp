@@ -211,7 +211,6 @@ public:
         this->ownerThread = zfnull;
     }
 };
-ZFOBJECT_REGISTER(_ZFP_I_zfasyncIOSplitTask)
 
 static zfautoT<ZFTaskId> _ZFP_zfasyncIO_split(
         ZF_IN const ZFOutput &output
