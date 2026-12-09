@@ -814,11 +814,11 @@ public:
             } \
         public: \
             static void _ZFP_d(ZF_IN void *impl) { \
-                zfdelete((_ZFP_Lbd_D_##name *)impl); \
+                zfpoolDelete((_ZFP_Lbd_D_##name *)impl); \
             } \
         }; \
         ZFCallback _ZFP_Lbd_v = ZFCallback::_ZFP_ZFCallbackCreateLambda( \
-            zfnew(_ZFP_Lbd_D_##name, \
+            zfpoolNew(_ZFP_Lbd_D_##name, \
                 CaptureExpandOrEmpty0(ZFM_EMPTY() capture0) \
                 CaptureExpandOrEmpty1(ZFM_COMMA() capture1) \
                 CaptureExpandOrEmpty2(ZFM_COMMA() capture2) \

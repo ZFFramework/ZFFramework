@@ -118,7 +118,7 @@ public:
     zfoverride
     virtual void removeAll(void) {
         if(!m.empty()) {
-            void **tmp = (void **)zfmalloc(sizeof(void *) * m.size() * 2);
+            void **tmp = (void **)zfpoolMalloc(sizeof(void *) * m.size() * 2);
             zfindex nTmp = 0;
             for(MapType::iterator it = m.begin(); it != m.end(); ++it) {
                 tmp[nTmp++] = const_cast<_ZFP_ZFCoreMapKey *>(it->first);
@@ -127,7 +127,7 @@ public:
             for(zfstlsize i = 0; i < nTmp; ) {
                 ((_ZFP_ZFCoreMapKey *)tmp[i++])->implDestroy();
             }
-            zffree(tmp);
+            zfpoolFree(tmp);
         }
     }
 
