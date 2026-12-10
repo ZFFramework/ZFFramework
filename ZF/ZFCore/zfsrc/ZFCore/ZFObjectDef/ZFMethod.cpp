@@ -119,28 +119,22 @@ void ZFMethod::_ZFP_ZFMethod_init(
         }
     }
     _paramCount = (zfbyte)mp.paramCount;
-    if(_paramDefaultBeginIndex == (zfbyte)-1) {
-        _paramCountMin = _paramCount;
-    }
-    else {
-        _paramCountMin = _paramDefaultBeginIndex;
-    }
 
     // store param data
     if(mp.paramCount > 0) {
-        _paramBuf = (ZFSigName *)zfunsafe_zfpoolMalloc(mp.paramCount * 2 * sizeof(ZFSigName));
+        _paramBuf = (ZFSigName *)zfunsafe_zfpoolMalloc(mp.paramCount * 2 * sizeof(ZFSigName) + mp.paramCount * sizeof(ZFListener));
 
         ZFSigName *paramTypeIdList = _paramBuf;
         ZFSigName *paramNameList = paramTypeIdList + mp.paramCount;
+        ZFListener *paramDefaultValueCallbackList = (ZFListener *)(paramNameList + mp.paramCount);
 
         for(zfuint i = 0; i < mp.paramCount; ++i) {
             zfnewPlacement(paramTypeIdList + i, ZFSigName, mp.paramTypeId[i]);
             zfnewPlacement(paramNameList + i, ZFSigName, mp.paramName[i]);
         }
 
-        _paramDefaultValueCallbackList = (ZFListener *)zfunsafe_zfpoolMalloc(sizeof(ZFListener) * mp.paramCount);
         for(zfindex i = 0; i < mp.paramCount; ++i) {
-            zfnewPlacement(_paramDefaultValueCallbackList + i, ZFListener, *(mp.paramDefaultValueCallback[i]));
+            zfnewPlacement(paramDefaultValueCallbackList + i, ZFListener, *(mp.paramDefaultValueCallback[i]));
         }
     }
 
@@ -168,13 +162,16 @@ void ZFMethod::_ZFP_ZFMethod_initFuncType(ZF_IN const zfstring &methodNamespace)
         _methodNamespace = methodNamespace;
     }
 
-    _ownerClass = zfnull;
     _methodAccessType = (zfbyte)ZFMethodAccessTypePublic;
 }
 
 ZFMethod::ZFMethod(void)
 : _refCount(1)
 , _stateFlag(0)
+, _methodAccessType((zfbyte)ZFMethodAccessTypePublic)
+, _methodType((zfbyte)ZFMethodTypeNormal)
+, _paramCount(0)
+, _paramDefaultBeginIndex((zfbyte)-1)
 , _methodUserData(zfnull)
 , _methodId(zfnull)
 , _ext(zfnull)
@@ -183,12 +180,6 @@ ZFMethod::ZFMethod(void)
 , _methodName(zfnull)
 , _returnTypeId(zfnull)
 , _paramBuf(zfnull)
-, _paramDefaultValueCallbackList(zfnull)
-, _paramCount(0)
-, _paramCountMin(0)
-, _paramDefaultBeginIndex((zfbyte)-1)
-, _methodAccessType((zfbyte)ZFMethodAccessTypePublic)
-, _methodType((zfbyte)ZFMethodTypeNormal)
 , _ownerClass(zfnull)
 , _ownerProperty(zfnull)
 , _methodNamespace(zfnull)
@@ -206,14 +197,11 @@ ZFMethod::~ZFMethod(void) {
         for(zfindex i = 0, count = paramCount() * 2; i < count; ++i) {
             zfdeletePlacement(_paramBuf + i);
         }
-        zfunsafe_zfpoolFree(_paramBuf);
-    }
-
-    if(_paramCount > 0) {
+        ZFListener *paramDefaultValueCallbackList = (ZFListener *)(_paramBuf + paramCount() * 2);
         for(zfindex i = 0; i < (zfindex)_paramCount; ++i) {
-            zfdeletePlacement(_paramDefaultValueCallbackList + i);
+            zfdeletePlacement(paramDefaultValueCallbackList + i);
         }
-        zfunsafe_zfpoolFree(_paramDefaultValueCallbackList);
+        zfunsafe_zfpoolFree(_paramBuf);
     }
 }
 
@@ -477,7 +465,7 @@ zfbool ZFMethod::methodInvokeCheck(
 
 const ZFListener &ZFMethod::paramDefaultValueCallbackAt(ZF_IN zfindex index) const {
     ZFCoreAssert(index < this->paramCount());
-    return _paramDefaultValueCallbackList[index];
+    return _paramDefaultValueCallbackList()[index];
 }
 zfauto ZFMethod::paramDefaultValueAt(ZF_IN zfindex index) const {
     ZFCoreAssert(index < this->paramCount());

@@ -289,10 +289,10 @@ private:
     const ZFClass *_propertyClassOfRetainProperty;
     _ZFP_ZFPropertyCallbackEnsureInit _callbackEnsureInit;
     _ZFP_ZFPropertyCallbackDealloc _callbackDealloc;
-    // vector<_ZFP_PropLifeCycleData>[ZFPropertyLifeCycleOnInit/OnUpdate/OnAttach/OnDetach]
+    // vector<_ZFP_PropLifeCycleData>[_ZFP_ZFPropertyLifeCycleCount]
     // ordered from parent to child (and dynamic)
     // except for ZFPropertyLifeCycleOnDetach, ordered from child to parent
-    void *_ZFP_ZFPropertyLifeCycleMap[_ZFP_ZFPropertyLifeCycleCount];
+    void **_ZFP_ZFPropertyLifeCycleMap;
 };
 
 // ============================================================

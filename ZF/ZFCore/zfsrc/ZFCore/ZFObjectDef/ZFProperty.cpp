@@ -69,20 +69,22 @@ ZFProperty::ZFProperty(void)
 , _propertyClassOfRetainProperty(zfnull)
 , _callbackEnsureInit(zfnull)
 , _callbackDealloc(zfnull)
-, _ZFP_ZFPropertyLifeCycleMap()
+, _ZFP_ZFPropertyLifeCycleMap(zfnull)
 {
 }
 ZFProperty::~ZFProperty(void) {
-    ZFCoreArray<zfauto> toRelease;
-    for(zfindex i = 0; i < _ZFP_ZFPropertyLifeCycleCount; ++i) {
-        if(_ZFP_ZFPropertyLifeCycleMap[i] != zfnull) {
-            zfstlvector<_ZFP_PropLifeCycleData> &t = *(zfstlvector<_ZFP_PropLifeCycleData> *)_ZFP_ZFPropertyLifeCycleMap[i];
-            for(zfstlsize j = 0; j < t.size(); ++j) {
-                if(t[j].propertyLifeCycleUserData) {
-                    toRelease.add(t[j].propertyLifeCycleUserData);
+    if(_ZFP_ZFPropertyLifeCycleMap) {
+        ZFCoreArray<zfauto> toRelease;
+        for(zfindex i = 0; i < _ZFP_ZFPropertyLifeCycleCount; ++i) {
+            if(_ZFP_ZFPropertyLifeCycleMap[i] != zfnull) {
+                zfstlvector<_ZFP_PropLifeCycleData> &t = *(zfstlvector<_ZFP_PropLifeCycleData> *)_ZFP_ZFPropertyLifeCycleMap[i];
+                for(zfstlsize j = 0; j < t.size(); ++j) {
+                    if(t[j].propertyLifeCycleUserData) {
+                        toRelease.add(t[j].propertyLifeCycleUserData);
+                    }
                 }
+                zfpoolDelete((zfstlvector<_ZFP_PropLifeCycleData> *)_ZFP_ZFPropertyLifeCycleMap[i]);
             }
-            zfpoolDelete((zfstlvector<_ZFP_PropLifeCycleData> *)_ZFP_ZFPropertyLifeCycleMap[i]);
         }
     }
 }
@@ -141,6 +143,10 @@ zfbool ZFProperty::_ZFP_ZFPropertyLifeCycleRegister(
         , ZF_IN _ZFP_PropLifeCycleWrapper propertyLifeCycleWrapper
         , ZF_IN ZFObject *propertyLifeCycleUserData
         ) {
+    if(_ZFP_ZFPropertyLifeCycleMap == zfnull) {
+        _ZFP_ZFPropertyLifeCycleMap = (void **)zfpoolMalloc(sizeof(void *) * _ZFP_ZFPropertyLifeCycleCount);
+        zfmemset(_ZFP_ZFPropertyLifeCycleMap, 0, sizeof(void *) * _ZFP_ZFPropertyLifeCycleCount);
+    }
     if(_ZFP_ZFPropertyLifeCycleMap[lifeCycle] == zfnull) {
         _ZFP_ZFPropertyLifeCycleMap[lifeCycle] = zfpoolNew(zfstlvector<_ZFP_PropLifeCycleData>);
     }
@@ -189,7 +195,7 @@ zfbool ZFProperty::_ZFP_ZFPropertyLifeCycleUnregister(
         ZF_IN ZFPropertyLifeCycle lifeCycle
         , ZF_IN const ZFClass *ownerClass
         ) {
-    if(_ZFP_ZFPropertyLifeCycleMap[lifeCycle] == zfnull) {
+    if(_ZFP_ZFPropertyLifeCycleMap == zfnull || _ZFP_ZFPropertyLifeCycleMap[lifeCycle] == zfnull) {
         return zffalse;
     }
     zfstlvector<_ZFP_PropLifeCycleData> &d = *(zfstlvector<_ZFP_PropLifeCycleData> *)_ZFP_ZFPropertyLifeCycleMap[lifeCycle];
@@ -209,7 +215,7 @@ void ZFProperty::_ZFP_ZFPropertyLifeCycleInvoke(
         , ZF_IN void *propertyValue
         , ZF_IN const void *propertyValueOld
         ) const {
-    if(_ZFP_ZFPropertyLifeCycleMap[lifeCycle] == zfnull) {
+    if(_ZFP_ZFPropertyLifeCycleMap == zfnull || _ZFP_ZFPropertyLifeCycleMap[lifeCycle] == zfnull) {
         return;
     }
     zfstlvector<_ZFP_PropLifeCycleData> &d = *(zfstlvector<_ZFP_PropLifeCycleData> *)_ZFP_ZFPropertyLifeCycleMap[lifeCycle];

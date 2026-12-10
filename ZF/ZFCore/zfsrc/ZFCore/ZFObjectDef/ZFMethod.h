@@ -372,7 +372,7 @@ public:
      *   same as #paramCount if no default param
      */
     inline zfindex paramCountMin(void) const {
-        return (zfindex)_paramCountMin;
+        return (zfindex)(_paramDefaultBeginIndex != (zfbyte)-1 ? _paramDefaultBeginIndex : _paramCount);
     }
     /**
      * @brief check whether method param type id matches
@@ -697,8 +697,12 @@ private:
         _stateFlag_preferGenericInvoker = 1 << 4,
     };
 private:
-    zfuint _refCount;
-    zfuint _stateFlag;
+    zft_zfuint16 _refCount;
+    zft_zfuint16 _stateFlag;
+    zfbyte _methodAccessType; // ZFMethodAccessType
+    zfbyte _methodType; // ZFMethodType
+    zfbyte _paramCount;
+    zfbyte _paramDefaultBeginIndex;
     ZFObject *_methodUserData;
     ZFSigName _methodId;
     _ZFP_ZFMethodPrivate *_ext;
@@ -707,14 +711,8 @@ private:
     ZFSigName _methodName;
     ZFSigName _returnTypeId;
     ZFSigName *_paramBuf;
-    ZFListener *_paramDefaultValueCallbackList;
-    zfbyte _paramCount;
-    zfbyte _paramCountMin;
-    zfbyte _paramDefaultBeginIndex;
 
     // for class member type
-    zfbyte _methodAccessType; // ZFMethodAccessType
-    zfbyte _methodType; // ZFMethodType
     const ZFClass *_ownerClass;
     const ZFProperty *_ownerProperty;
 
@@ -726,6 +724,9 @@ private:
     }
     inline ZFSigName *_paramNameList(void) const {
         return _paramBuf + _paramCount;
+    }
+    inline ZFListener *_paramDefaultValueCallbackList(void) const {
+        return (ZFListener *)(_paramBuf + _paramCount + _paramCount);
     }
 };
 
