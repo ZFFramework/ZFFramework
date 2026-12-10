@@ -1,17 +1,33 @@
 #include "ZFCoreTypeDef_ClassType.h"
 
+#if _ZFP_ZFMEM_rpmalloc
+#include "../../../zfsrc_ext/ZFImpl/_repo/rpmalloc/rpmalloc.h"
+#endif
+
 ZF_NAMESPACE_GLOBAL_BEGIN
 
 // ============================================================
-void *_ZFP_zfmalloc(zfindex size) {
-    return malloc((size_t)size);
-}
-void *_ZFP_zfrealloc(void *oldPtr, zfindex newSize) {
-    return realloc(oldPtr, (size_t)newSize);
-}
-void _ZFP_zffree(void *ptr) {
-    free(ptr);
-}
+#if _ZFP_ZFMEM_rpmalloc
+    void *_ZFP_zfmalloc(zfindex size) {
+        return rpmalloc((size_t)size);
+    }
+    void *_ZFP_zfrealloc(void *oldPtr, zfindex newSize) {
+        return rprealloc(oldPtr, (size_t)newSize);
+    }
+    void _ZFP_zffree(void *ptr) {
+        rpfree(ptr);
+    }
+#else
+    void *_ZFP_zfmalloc(zfindex size) {
+        return malloc((size_t)size);
+    }
+    void *_ZFP_zfrealloc(void *oldPtr, zfindex newSize) {
+        return realloc(oldPtr, (size_t)newSize);
+    }
+    void _ZFP_zffree(void *ptr) {
+        free(ptr);
+    }
+#endif
 
 ZF_NAMESPACE_GLOBAL_END
 

@@ -9,15 +9,10 @@
 
 ZF_NAMESPACE_GLOBAL_BEGIN
 
-/**
- * @brief whether enable memory pool, true by default
- */
-#ifndef ZF_ENV_ZFMEMPOOL_ENABLE
-    #if _ZFP_ZFMEM_LOG_DISABLE_MEMPOOL
-        #define ZF_ENV_ZFMEMPOOL_ENABLE 0
-    #else
-        #define ZF_ENV_ZFMEMPOOL_ENABLE 1
-    #endif
+#if _ZFP_ZFMEM_rpmalloc || _ZFP_ZFMEM_LOG_DISABLE_MEMPOOL
+    #define _ZFP_ZFMEMPOOL_ENABLE 0
+#else
+    #define _ZFP_ZFMEMPOOL_ENABLE 1
 #endif
 
 // ============================================================
@@ -81,12 +76,7 @@ zfclassNotPOD ZFLIB_ZFCore _ZFP_MP_T {};
  * @def zfpoolDeclareFriendT
  * @brief see #zfnew
  */
-#if ZF_ENV_ZFMEMPOOL_ENABLE
-    #define zfpoolDeclareFriendT(T) \
-        friend zfclassFwd _ZFP_MP_Obj<T, zfself>;
-#else
-    #define zfpoolDeclareFriendT(T) zfmemDeclareFriend()
-#endif
+#define zfpoolDeclareFriendT(T) zfmemDeclareFriend()
 
 /**
  * @def zfunsafe_zfpoolNewT
@@ -95,13 +85,8 @@ zfclassNotPOD ZFLIB_ZFCore _ZFP_MP_T {};
  * @def zfunsafe_zfpoolDeleteT
  * @brief see #zfnew
  */
-#if ZF_ENV_ZFMEMPOOL_ENABLE
-    #define zfunsafe_zfpoolNewT(T, T_Type, ...) zfnewPlacement((_ZFP_MP_Obj<T, T_Type >::pNew()), T_Type, ##__VA_ARGS__)
-    #define zfunsafe_zfpoolDeleteT(T, obj) _ZFP_zfpoolDelete<T>(obj)
-#else
-    #define zfunsafe_zfpoolNewT(T, T_Type, ...) zfnew(T_Type, ##__VA_ARGS__)
-    #define zfunsafe_zfpoolDeleteT(T, obj) zfdelete(obj)
-#endif
+#define zfunsafe_zfpoolNewT(T, T_Type, ...) zfnew(T_Type, ##__VA_ARGS__)
+#define zfunsafe_zfpoolDeleteT(T, obj) zfdelete(obj)
 
 /**
  * @def zfunsafe_zfpoolMallocT
@@ -113,15 +98,9 @@ zfclassNotPOD ZFLIB_ZFCore _ZFP_MP_T {};
  * @def zfunsafe_zfpoolFreeT
  * @brief see #zfnew
  */
-#if ZF_ENV_ZFMEMPOOL_ENABLE
-    #define zfunsafe_zfpoolMallocT(T, size) _ZFP_MP_malloc<T>(size)
-    #define zfunsafe_zfpoolReallocT(T, p, size) _ZFP_MP_realloc<T>((p), (size))
-    #define zfunsafe_zfpoolFreeT(T, p) _ZFP_MP_free<T>(p)
-#else
-    #define zfunsafe_zfpoolMallocT(T, size) zfmalloc(size)
-    #define zfunsafe_zfpoolReallocT(T, p, size) zfrealloc((p), (size))
-    #define zfunsafe_zfpoolFreeT(T, p) zffree(p)
-#endif
+#define zfunsafe_zfpoolMallocT(T, size) zfmalloc(size)
+#define zfunsafe_zfpoolReallocT(T, p, size) zfrealloc((p), (size))
+#define zfunsafe_zfpoolFreeT(T, p) zffree(p)
 
 /**
  * @def zfpoolNewT
@@ -130,13 +109,8 @@ zfclassNotPOD ZFLIB_ZFCore _ZFP_MP_T {};
  * @def zfpoolDeleteT
  * @brief see #zfnew
  */
-#if ZF_ENV_ZFMEMPOOL_ENABLE
-    #define zfpoolNewT(T, T_Type, ...) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolNewT(T, T_Type, ##__VA_ARGS__))
-    #define zfpoolDeleteT(T, obj) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolDeleteT(T, (obj)))
-#else
-    #define zfpoolNewT(T, T_Type, ...) zfnew(T_Type, ##__VA_ARGS__)
-    #define zfpoolDeleteT(T, obj) zfdelete(obj)
-#endif
+#define zfpoolNewT(T, T_Type, ...) zfnew(T_Type, ##__VA_ARGS__)
+#define zfpoolDeleteT(T, obj) zfdelete(obj)
 
 /**
  * @def zfpoolMallocT
@@ -148,15 +122,9 @@ zfclassNotPOD ZFLIB_ZFCore _ZFP_MP_T {};
  * @def zfpoolFreeT
  * @brief see #zfnew
  */
-#if ZF_ENV_ZFMEMPOOL_ENABLE
-    #define zfpoolMallocT(T, size) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolMallocT(T, (size)))
-    #define zfpoolReallocT(T, p, size) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolReallocT(T, (p), (size)))
-    #define zfpoolFreeT(T, p) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolFreeT(T, (p)))
-#else
-    #define zfpoolMallocT(T, size) zfmalloc(size)
-    #define zfpoolReallocT(T, p, size) zfrealloc((p), (size))
-    #define zfpoolFreeT(T, p) zffree(p)
-#endif
+#define zfpoolMallocT(T, size) zfmalloc(size)
+#define zfpoolReallocT(T, p, size) zfrealloc((p), (size))
+#define zfpoolFreeT(T, p) zffree(p)
 
 // ============================================================
 zfclassPOD ZFLIB_ZFCore _ZFP_MP_D {
@@ -165,7 +133,6 @@ public:
     zfuint count;
 };
 extern ZFLIB_ZFCore _ZFP_MP_D &_ZFP_MP_A(ZF_IN zfuint size);
-#if ZF_ENV_ZFMEMPOOL_ENABLE
 template<int N>
 zfclassNotPOD _ZFP_MP_SA { // Size Align
 public:
@@ -391,7 +358,41 @@ inline void *_ZFP_MP_realloc(ZF_IN void *p, ZF_IN zfindex size) {
     _ZFP_MP_free<T>(p);
     return pNew;
 }
-#endif // #if ZF_ENV_ZFMEMPOOL_ENABLE
+
+// ============================================================
+#if _ZFP_ZFMEMPOOL_ENABLE
+    #undef zfpoolDeclareFriendT
+
+    #undef zfunsafe_zfpoolNewT
+    #undef zfunsafe_zfpoolDeleteT
+
+    #undef zfunsafe_zfpoolMallocT
+    #undef zfunsafe_zfpoolReallocT
+    #undef zfunsafe_zfpoolFreeT
+
+    #undef zfpoolNewT
+    #undef zfpoolDeleteT
+
+    #undef zfpoolMallocT
+    #undef zfpoolReallocT
+    #undef zfpoolFreeT
+
+    #define zfpoolDeclareFriendT(T) friend zfclassFwd _ZFP_MP_Obj<T, zfself>;
+
+    #define zfunsafe_zfpoolNewT(T, T_Type, ...) zfnewPlacement((_ZFP_MP_Obj<T, T_Type >::pNew()), T_Type, ##__VA_ARGS__)
+    #define zfunsafe_zfpoolDeleteT(T, obj) _ZFP_zfpoolDelete<T>(obj)
+
+    #define zfunsafe_zfpoolMallocT(T, size) _ZFP_MP_malloc<T>(size)
+    #define zfunsafe_zfpoolReallocT(T, p, size) _ZFP_MP_realloc<T>((p), (size))
+    #define zfunsafe_zfpoolFreeT(T, p) _ZFP_MP_free<T>(p)
+
+    #define zfpoolNewT(T, T_Type, ...) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolNewT(T, T_Type, ##__VA_ARGS__))
+    #define zfpoolDeleteT(T, obj) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolDeleteT(T, (obj)))
+
+    #define zfpoolMallocT(T, size) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolMallocT(T, (size)))
+    #define zfpoolReallocT(T, p, size) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolReallocT(T, (p), (size)))
+    #define zfpoolFreeT(T, p) (ZFCoreMutexLockerHolder(), zfunsafe_zfpoolFreeT(T, (p)))
+#endif
 
 ZF_NAMESPACE_GLOBAL_END
 

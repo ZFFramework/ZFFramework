@@ -1,0 +1,6 @@
+<ZF_SH> "<ZF_ROOT_PATH>\tools\common\git_check.<ZF_SH_EXT>" "https://github.com/mjansson/rpmalloc" main "<ZF_WORK_DIR>\_repo\rpmalloc"
+
+<ZF_SH> "<ZF_ROOT_PATH>\tools\common\copy_check.<ZF_SH_EXT>" "<ZF_WORK_DIR>\_repo\rpmalloc\rpmalloc\malloc.c" "<ZF_WORK_DIR>\..\zfsrc_ext\ZFImpl\_repo\rpmalloc\malloc.c"
+<ZF_SH> "<ZF_ROOT_PATH>\tools\common\copy_check.<ZF_SH_EXT>" "<ZF_WORK_DIR>\_repo\rpmalloc\rpmalloc\rpmalloc.c" "<ZF_WORK_DIR>\..\zfsrc_ext\ZFImpl\_repo\rpmalloc\rpmalloc.c"
+<ZF_SH> "<ZF_ROOT_PATH>\tools\common\copy_check.<ZF_SH_EXT>" "<ZF_WORK_DIR>\_repo\rpmalloc\rpmalloc\rpmalloc.h" "<ZF_WORK_DIR>\..\zfsrc_ext\ZFImpl\_repo\rpmalloc\rpmalloc.h"
+
