@@ -45,7 +45,6 @@ public:
         zfclassPOD {
         public:
             ZFObject *callbackOwnerObject; // assign only
-            zfuint callbackOwnerObjectRetainFlag;
             const ZFMethod *callbackMethod;
         } memberType;
 
@@ -55,19 +54,20 @@ public:
         // for ZFCallbackTypeLambda
         zfclassPOD {
         public:
-            void *callbackLambdaImpl;
-            _ZFP_ZFCallbackLambdaDeleteCallback callbackLambdaImplDestroy;
+            _ZFP_ZFCallbackLambdaImpl *callbackLambdaImpl;
             ZFFuncAddrType callbackLambdaInvoker;
         } lambdaType;
     } D;
 public:
-    zfuint refCount;
+    zft_zfuint16 refCount;
+    zft_zfuint16 callbackOwnerObjectRetainFlag;
     ZFCallbackType callbackType;
     D d;
     _ZFP_ZFCallbackPrivateExt *ext;
 public:
     _ZFP_ZFCallbackPrivate(void)
     : refCount(1)
+    , callbackOwnerObjectRetainFlag(0)
     , callbackType(ZFCallbackTypeDummy)
     , d()
     , ext(zfnull)
@@ -91,6 +91,8 @@ public:
         }
 
         ZFCallbackType callbackTypeTmp = this->callbackType;
+        zft_zfuint16 callbackOwnerObjectRetainFlagTmp = this->callbackOwnerObjectRetainFlag;
+        this->callbackOwnerObjectRetainFlag = 0;
         D dTmp;
         _ZFP_ZFCallbackPrivateExt *extTmp = this->ext;
         zfmemcpy(&dTmp, &d, sizeof(d));
@@ -102,13 +104,13 @@ public:
         }
         switch(callbackTypeTmp) {
             case ZFCallbackTypeMemberMethod:
-                if(dTmp.memberType.callbackOwnerObjectRetainFlag != 0) {
+                if(callbackOwnerObjectRetainFlagTmp != 0) {
                     zfobjRelease(dTmp.memberType.callbackOwnerObject);
                 }
                 break;
             case ZFCallbackTypeLambda:
-                if(dTmp.lambdaType.callbackLambdaImplDestroy) {
-                    dTmp.lambdaType.callbackLambdaImplDestroy(dTmp.lambdaType.callbackLambdaImpl);
+                if(dTmp.lambdaType.callbackLambdaImpl) {
+                    dTmp.lambdaType.callbackLambdaImpl->_ZFP_Lbd_Del();
                 }
                 break;
             default:
@@ -209,7 +211,7 @@ ZFCallback ZFCallback::_ZFP_ZFCallbackCreateMemberMethod(
     callback.d->callbackType = ZFCallbackTypeMemberMethod;
     callback.d->d.memberType.callbackOwnerObject = callbackOwnerObject;
     callback.d->d.memberType.callbackMethod = callbackMethod;
-    callback.d->d.memberType.callbackOwnerObjectRetainFlag = 0;
+    callback.d->callbackOwnerObjectRetainFlag = 0;
     return callback;
 }
 ZFCallback ZFCallback::_ZFP_ZFCallbackCreateRawFunction(ZF_IN ZFFuncAddrType callbackRawFunction) {
@@ -220,17 +222,11 @@ ZFCallback ZFCallback::_ZFP_ZFCallbackCreateRawFunction(ZF_IN ZFFuncAddrType cal
     callback.d->d.callbackRawFunction = callbackRawFunction;
     return callback;
 }
-ZFCallback ZFCallback::_ZFP_ZFCallbackCreateLambda(
-        ZF_IN void *callbackLambdaImpl
-        , ZF_IN _ZFP_ZFCallbackLambdaDeleteCallback callbackLambdaImplDestroy
-        , ZF_IN ZFFuncAddrType callbackLambdaInvoker
-        ) {
+ZFCallback ZFCallback::_ZFP_ZFCallbackCreateLambda(ZF_IN _ZFP_ZFCallbackLambdaImpl *callbackLambdaImpl) {
     ZFCallback callback;
     callback.d = zfpoolNew(_ZFP_ZFCallbackPrivate);
     callback.d->callbackType = ZFCallbackTypeLambda;
     callback.d->d.lambdaType.callbackLambdaImpl = callbackLambdaImpl;
-    callback.d->d.lambdaType.callbackLambdaImplDestroy = callbackLambdaImplDestroy;
-    callback.d->d.lambdaType.callbackLambdaInvoker = callbackLambdaInvoker;
     return callback;
 }
 
@@ -260,7 +256,12 @@ void ZFCallback::objectInfoT(ZF_IN_OUT zfstring &ret) const {
             case ZFCallbackTypeLambda:
                 ret += ZFTOKEN_ZFObjectInfoLeft;
                 ret += "ZFCallback lambda: ";
-                zfsFromPointerT(ret, reinterpret_cast<const void *>(this->callbackLambdaInvoker()));
+                if(this->_ZFP_ZFCallback_callbackLambdaImpl()) {
+                    zfsFromPointerT(ret, reinterpret_cast<const void *>(this->_ZFP_ZFCallback_callbackLambdaImpl()));
+                }
+                else {
+                    zfsFromPointerT(ret, reinterpret_cast<const void *>(this->_ZFP_ZFCallback_callbackLambdaInvoker()));
+                }
                 ret += ZFTOKEN_ZFObjectInfoRight;
                 break;
             default:
@@ -448,11 +449,11 @@ ZFFuncAddrType ZFCallback::callbackRawFunction(void) const {
     return (d && d->callbackType == ZFCallbackTypeRawFunction ? d->d.callbackRawFunction : zfnull);
 }
 
-void *ZFCallback::callbackLambdaImpl(void) const {
-    return d && d->callbackType == ZFCallbackTypeLambda ? d->d.lambdaType.callbackLambdaImpl : zfnull;
+_ZFP_ZFCallbackLambdaImpl *ZFCallback::_ZFP_ZFCallback_callbackLambdaImpl(void) const {
+    return d->d.lambdaType.callbackLambdaImpl;
 }
-ZFFuncAddrType ZFCallback::callbackLambdaInvoker(void) const {
-    return d && d->callbackType == ZFCallbackTypeLambda ? d->d.lambdaType.callbackLambdaInvoker : zfnull;
+ZFFuncAddrType ZFCallback::_ZFP_ZFCallback_callbackLambdaInvoker(void) const {
+    return d->d.lambdaType.callbackLambdaInvoker;
 }
 void ZFCallback::_ZFP_ZFCallback_callbackLambdaInvoker(ZF_IN ZFFuncAddrType v) const {
     d->d.lambdaType.callbackLambdaInvoker = v;
@@ -461,17 +462,17 @@ void ZFCallback::_ZFP_ZFCallback_callbackLambdaInvoker(ZF_IN ZFFuncAddrType v) c
 void ZFCallback::callbackOwnerObjectRetain(void) const {
     ZFCoreMutexLocker();
     if(d && d->callbackType == ZFCallbackTypeMemberMethod && d->d.memberType.callbackOwnerObject) {
-        ++(d->d.memberType.callbackOwnerObjectRetainFlag);
-        if(d->d.memberType.callbackOwnerObjectRetainFlag == 1) {
+        ++(d->callbackOwnerObjectRetainFlag);
+        if(d->callbackOwnerObjectRetainFlag == 1) {
             zfunsafe_zfobjRetain(d->d.memberType.callbackOwnerObject);
         }
     }
 }
 void ZFCallback::callbackOwnerObjectRelease(void) const {
     ZFCoreMutexLocker();
-    if(d && d->callbackType == ZFCallbackTypeMemberMethod && d->d.memberType.callbackOwnerObjectRetainFlag > 0) {
-        --(d->d.memberType.callbackOwnerObjectRetainFlag);
-        if(d->d.memberType.callbackOwnerObjectRetainFlag == 0) {
+    if(d && d->callbackType == ZFCallbackTypeMemberMethod && d->callbackOwnerObjectRetainFlag > 0) {
+        --(d->callbackOwnerObjectRetainFlag);
+        if(d->callbackOwnerObjectRetainFlag == 0) {
             zfobjRelease(d->d.memberType.callbackOwnerObject);
         }
     }

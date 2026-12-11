@@ -757,7 +757,7 @@ public:
     ) \
     T_ZFCallback name; \
     { \
-        zfclassNotPOD ZFLIB_HIDDEN _ZFP_Lbd_D_##name { \
+        zfclassNotPOD ZFLIB_HIDDEN _ZFP_Lbd_D_##name : zfextend _ZFP_ZFCallbackLambdaImpl { \
         public: \
             CaptureExpandOrEmpty0(CaptureType0 capture0;) \
             CaptureExpandOrEmpty1(CaptureType1 capture1;) \
@@ -813,8 +813,8 @@ public:
             { \
             } \
         public: \
-            static void _ZFP_d(ZF_IN void *impl) { \
-                zfpoolDelete((_ZFP_Lbd_D_##name *)impl); \
+            virtual void _ZFP_Lbd_Del(void) { \
+                zfpoolDelete(this); \
             } \
         }; \
         ZFCallback _ZFP_Lbd_v = ZFCallback::_ZFP_ZFCallbackCreateLambda( \
@@ -835,17 +835,15 @@ public:
                 CaptureExpandOrEmpty13(ZFM_COMMA() capture13) \
                 CaptureExpandOrEmpty14(ZFM_COMMA() capture14) \
                 CaptureExpandOrEmpty15(ZFM_COMMA() capture15) \
-            ), \
-            _ZFP_Lbd_D_##name::_ZFP_d, \
-            zfnull); \
+            )); \
         name = _ZFP_Lbd_v; \
         zfclassNotPOD ZFLIB_HIDDEN _ZFP_Lbd_P_##name { \
         public: \
             _ZFP_Lbd_P_##name(ZF_IN_OUT ZFCallback &cb) { \
-                cb._ZFP_ZFCallback_callbackLambdaInvoker((ZFFuncAddrType)_ZFP_Lbd_P_##name::_ZFP_i); \
+                cb._ZFP_ZFCallback_callbackLambdaInvoker((ZFFuncAddrType)_ZFP_Lbd_P_##name::_ZFP_Lbd_GI); \
             } \
         public: \
-            static ReturnType _ZFP_i(_ZFP_Lbd_D_##name *_ZFP_d \
+            static ReturnType _ZFP_Lbd_GI(_ZFP_ZFCallbackLambdaImpl *_ZFP_Lbd_d \
                     ParamExpandOrEmpty0(ZFM_COMMA() ParamType0 param0) \
                     ParamExpandOrEmpty1(ZFM_COMMA() ParamType1 param1) \
                     ParamExpandOrEmpty2(ZFM_COMMA() ParamType2 param2) \
@@ -855,22 +853,22 @@ public:
                     ParamExpandOrEmpty6(ZFM_COMMA() ParamType6 param6) \
                     ParamExpandOrEmpty7(ZFM_COMMA() ParamType7 param7) \
                     ) { \
-                CaptureExpandOrEmpty0(_ZFP_ZFLAMBDA_TR<CaptureType0>::T capture0 = _ZFP_d->capture0;) \
-                CaptureExpandOrEmpty1(_ZFP_ZFLAMBDA_TR<CaptureType1>::T capture1 = _ZFP_d->capture1;) \
-                CaptureExpandOrEmpty2(_ZFP_ZFLAMBDA_TR<CaptureType2>::T capture2 = _ZFP_d->capture2;) \
-                CaptureExpandOrEmpty3(_ZFP_ZFLAMBDA_TR<CaptureType3>::T capture3 = _ZFP_d->capture3;) \
-                CaptureExpandOrEmpty4(_ZFP_ZFLAMBDA_TR<CaptureType4>::T capture4 = _ZFP_d->capture4;) \
-                CaptureExpandOrEmpty5(_ZFP_ZFLAMBDA_TR<CaptureType5>::T capture5 = _ZFP_d->capture5;) \
-                CaptureExpandOrEmpty6(_ZFP_ZFLAMBDA_TR<CaptureType6>::T capture6 = _ZFP_d->capture6;) \
-                CaptureExpandOrEmpty7(_ZFP_ZFLAMBDA_TR<CaptureType7>::T capture7 = _ZFP_d->capture7;) \
-                CaptureExpandOrEmpty8(_ZFP_ZFLAMBDA_TR<CaptureType8>::T capture8 = _ZFP_d->capture8;) \
-                CaptureExpandOrEmpty9(_ZFP_ZFLAMBDA_TR<CaptureType9>::T capture9 = _ZFP_d->capture9;) \
-                CaptureExpandOrEmpty10(_ZFP_ZFLAMBDA_TR<CaptureType10>::T capture10 = _ZFP_d->capture10;) \
-                CaptureExpandOrEmpty11(_ZFP_ZFLAMBDA_TR<CaptureType11>::T capture11 = _ZFP_d->capture11;) \
-                CaptureExpandOrEmpty12(_ZFP_ZFLAMBDA_TR<CaptureType12>::T capture12 = _ZFP_d->capture12;) \
-                CaptureExpandOrEmpty13(_ZFP_ZFLAMBDA_TR<CaptureType13>::T capture13 = _ZFP_d->capture13;) \
-                CaptureExpandOrEmpty14(_ZFP_ZFLAMBDA_TR<CaptureType14>::T capture14 = _ZFP_d->capture14;) \
-                CaptureExpandOrEmpty15(_ZFP_ZFLAMBDA_TR<CaptureType15>::T capture15 = _ZFP_d->capture15;) \
+                CaptureExpandOrEmpty0(_ZFP_ZFLAMBDA_TR<CaptureType0>::T capture0 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture0;) \
+                CaptureExpandOrEmpty1(_ZFP_ZFLAMBDA_TR<CaptureType1>::T capture1 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture1;) \
+                CaptureExpandOrEmpty2(_ZFP_ZFLAMBDA_TR<CaptureType2>::T capture2 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture2;) \
+                CaptureExpandOrEmpty3(_ZFP_ZFLAMBDA_TR<CaptureType3>::T capture3 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture3;) \
+                CaptureExpandOrEmpty4(_ZFP_ZFLAMBDA_TR<CaptureType4>::T capture4 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture4;) \
+                CaptureExpandOrEmpty5(_ZFP_ZFLAMBDA_TR<CaptureType5>::T capture5 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture5;) \
+                CaptureExpandOrEmpty6(_ZFP_ZFLAMBDA_TR<CaptureType6>::T capture6 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture6;) \
+                CaptureExpandOrEmpty7(_ZFP_ZFLAMBDA_TR<CaptureType7>::T capture7 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture7;) \
+                CaptureExpandOrEmpty8(_ZFP_ZFLAMBDA_TR<CaptureType8>::T capture8 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture8;) \
+                CaptureExpandOrEmpty9(_ZFP_ZFLAMBDA_TR<CaptureType9>::T capture9 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture9;) \
+                CaptureExpandOrEmpty10(_ZFP_ZFLAMBDA_TR<CaptureType10>::T capture10 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture10;) \
+                CaptureExpandOrEmpty11(_ZFP_ZFLAMBDA_TR<CaptureType11>::T capture11 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture11;) \
+                CaptureExpandOrEmpty12(_ZFP_ZFLAMBDA_TR<CaptureType12>::T capture12 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture12;) \
+                CaptureExpandOrEmpty13(_ZFP_ZFLAMBDA_TR<CaptureType13>::T capture13 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture13;) \
+                CaptureExpandOrEmpty14(_ZFP_ZFLAMBDA_TR<CaptureType14>::T capture14 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture14;) \
+                CaptureExpandOrEmpty15(_ZFP_ZFLAMBDA_TR<CaptureType15>::T capture15 = ((_ZFP_Lbd_D_##name *)_ZFP_Lbd_d)->capture15;) \
                 {
 #define _ZFP_ZFLAMBDA_END() \
                 } \
@@ -896,18 +894,15 @@ public:
     ) \
     T_ZFCallback name; \
     { \
-        ZFCallback _ZFP_Lbd_v = ZFCallback::_ZFP_ZFCallbackCreateLambda( \
-            zfnull, \
-            zfnull, \
-            zfnull); \
+        ZFCallback _ZFP_Lbd_v = ZFCallback::_ZFP_ZFCallbackCreateLambda(zfnull); \
         name = _ZFP_Lbd_v; \
         zfclassNotPOD ZFLIB_HIDDEN _ZFP_Lbd_P_##name { \
         public: \
             _ZFP_Lbd_P_##name(ZF_IN_OUT ZFCallback &cb) { \
-                cb._ZFP_ZFCallback_callbackLambdaInvoker((ZFFuncAddrType)_ZFP_Lbd_P_##name::_ZFP_i); \
+                cb._ZFP_ZFCallback_callbackLambdaInvoker((ZFFuncAddrType)_ZFP_Lbd_P_##name::_ZFP_Lbd_GI); \
             } \
         public: \
-            static ReturnType _ZFP_i(void * \
+            static ReturnType _ZFP_Lbd_GI(void * \
                     ParamExpandOrEmpty0(ZFM_COMMA() ParamType0 param0) \
                     ParamExpandOrEmpty1(ZFM_COMMA() ParamType1 param1) \
                     ParamExpandOrEmpty2(ZFM_COMMA() ParamType2 param2) \

@@ -58,8 +58,8 @@ extern ZFLIB_ZFCore void _ZFP_ZFCallback_executeNullCallback(void);
                     (ZFM_REPEAT(N, ZFM_REPEAT_NAME, ZFM_EMPTY, ZFM_COMMA)); \
             case ZFCallbackTypeLambda: { \
                 ZFCallback holder_(*this); \
-                return ((T_ReturnType (*)(void * ZFM_REPEAT(N, ZFM_REPEAT_TYPE, ZFM_COMMA, ZFM_COMMA)))(this->callbackLambdaInvoker()))( \
-                        this->callbackLambdaImpl() \
+                return ((T_ReturnType (*)(void * ZFM_REPEAT(N, ZFM_REPEAT_TYPE, ZFM_COMMA, ZFM_COMMA)))(this->_ZFP_ZFCallback_callbackLambdaInvoker()))( \
+                        this->_ZFP_ZFCallback_callbackLambdaImpl() \
                         ZFM_REPEAT(N, ZFM_REPEAT_NAME, ZFM_COMMA, ZFM_COMMA) \
                     ); \
             } \
@@ -70,7 +70,11 @@ extern ZFLIB_ZFCore void _ZFP_ZFCallback_executeNullCallback(void);
         } \
     }
 
-typedef void (*_ZFP_ZFCallbackLambdaDeleteCallback)(void *);
+zfclassNotPOD ZFLIB_ZFCore _ZFP_ZFCallbackLambdaImpl {
+public:
+    virtual ~_ZFP_ZFCallbackLambdaImpl(void) {}
+    virtual void _ZFP_Lbd_Del(void) zfpurevirtual;
+};
 
 // ============================================================
 // ZFCallback
@@ -121,11 +125,7 @@ public:
             , ZF_IN const ZFMethod *callbackMethod
             );
     static ZFCallback _ZFP_ZFCallbackCreateRawFunction(ZF_IN ZFFuncAddrType callbackRawFunction);
-    static ZFCallback _ZFP_ZFCallbackCreateLambda(
-            ZF_IN void *callbackLambdaImpl
-            , ZF_IN _ZFP_ZFCallbackLambdaDeleteCallback callbackLambdaImplDestroy
-            , ZF_IN ZFFuncAddrType callbackLambdaInvoker
-            );
+    static ZFCallback _ZFP_ZFCallbackCreateLambda(ZF_IN _ZFP_ZFCallbackLambdaImpl *callbackLambdaImpl);
     /** @endcond */
 
     _ZFP_ZFCALLBACK_INVOKER(0)
@@ -287,14 +287,8 @@ public:
      */
     zffinal ZFFuncAddrType callbackRawFunction(void) const;
 
-    /**
-     * @brief impl for lambda type
-     */
-    zffinal void *callbackLambdaImpl(void) const;
-    /**
-     * @brief impl for lambda type
-     */
-    zffinal ZFFuncAddrType callbackLambdaInvoker(void) const;
+    zffinal _ZFP_ZFCallbackLambdaImpl *_ZFP_ZFCallback_callbackLambdaImpl(void) const;
+    zffinal ZFFuncAddrType _ZFP_ZFCallback_callbackLambdaInvoker(void) const;
     zffinal void _ZFP_ZFCallback_callbackLambdaInvoker(ZF_IN ZFFuncAddrType v) const;
 
     /**
