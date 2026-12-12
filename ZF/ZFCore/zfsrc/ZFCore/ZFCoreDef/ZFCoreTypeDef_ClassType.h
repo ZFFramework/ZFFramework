@@ -11,7 +11,7 @@
 #include <memory>
 #include <cstring>
 
-#define _ZFP_ZFMEM_rpmalloc 1
+#define _ZFP_ZFMEM_rpmalloc ZF_ENV_CPP11
 
 // for internal debug use only
 // #define _ZFP_ZFMEM_LOG_DISABLE_MEMPOOL 1
