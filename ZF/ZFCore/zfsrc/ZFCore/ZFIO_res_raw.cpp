@@ -211,19 +211,8 @@ ZFMETHOD_FUNC_DEFINE_3(zfindex, ZFResRead
         , ZFMP_IN(void *, buf)
         , ZFMP_IN(zfindex, maxByteSize)
         ) {
-    if(token == zfnull) {
-        return 0;
-    }
-    if(buf == zfnull) {
-        ZFPROTOCOL_INTERFACE_CLASS(ZFRes) *impl = ZFPROTOCOL_ACCESS(ZFRes);
-        zfindex curPos = impl->resTell(token);
-        impl->resSeek(token, 0, ZFSeekPosEnd);
-        zfindex endPos = impl->resTell(token);
-        impl->resSeek(token, curPos, ZFSeekPosBegin);
-        return endPos - curPos;
-    }
-    if(maxByteSize == zfindexMax()) {
-        return 0;
+    if(token == zfnull || buf == zfnull || maxByteSize == zfindexMax()) {
+        return zfindexMax();
     }
     return ZFPROTOCOL_ACCESS(ZFRes)->resRead(token, buf, maxByteSize);
 }

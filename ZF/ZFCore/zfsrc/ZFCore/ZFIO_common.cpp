@@ -63,7 +63,10 @@ public:
             ZF_OUT void *buf
             , ZF_IN zfindex maxByteSize
             ) {
-        if(_pos >= _pathData.length() || buf == zfnull) {
+        if(buf == zfnull || maxByteSize == zfindexMax()) {
+            return zfindexMax();
+        }
+        if(_pos >= _pathData.length()) {
             return 0;
         }
         maxByteSize = zfmMin<zfindex>(maxByteSize, _pathData.length() - _pos);
@@ -207,7 +210,10 @@ public:
             ZF_OUT void *buf
             , ZF_IN zfindex maxByteSize
             ) {
-        if(_pos >= _bin.length() || buf == zfnull) {
+        if(buf == zfnull || maxByteSize == zfindexMax()) {
+            return zfindexMax();
+        }
+        if(_pos >= _bin.length()) {
             return 0;
         }
         maxByteSize = zfmMin<zfindex>(maxByteSize, _bin.length() - _pos);

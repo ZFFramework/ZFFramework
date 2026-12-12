@@ -862,7 +862,7 @@ T_Element ZFCoreArrayRemoveLastAndGet(ZF_IN_OUT ZFCoreArray<T_Element> &arr) {
 }
 /** @brief util methods stripped from ZFCoreArray */
 template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
-zfbool ZFCoreArrayFind(
+zfindex ZFCoreArrayFind(
         ZF_IN const ZFCoreArray<T_Element> &arr
         , ZF_IN T_ElementAccess const &e
         , ZF_IN_OPT zfindex start = 0
@@ -879,7 +879,7 @@ zfbool ZFCoreArrayFind(
 }
 /** @brief util methods stripped from ZFCoreArray */
 template<typename T_ElementAccess, typename T_Element, typename T_Comparer = typename ZFComparer<T_Element, T_ElementAccess>::Comparer>
-zfbool ZFCoreArrayFindReversely(
+zfindex ZFCoreArrayFindReversely(
         ZF_IN const ZFCoreArray<T_Element> &arr
         , ZF_IN T_ElementAccess const &e
         , ZF_IN_OPT zfindex start = zfindexMax()

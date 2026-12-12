@@ -138,11 +138,8 @@ public:
             ZF_OUT void *buf
             , ZF_IN zfindex maxByteSize
             ) {
-        if(buf == zfnull || !_checkLoadContentLength()) {
-            return 0;
-        }
-        if(maxByteSize == zfindexMax() || _pos + maxByteSize > _contentLength) {
-            maxByteSize = _contentLength - _pos;
+        if(buf == zfnull || maxByteSize == zfindexMax() || !_checkLoadContentLength()) {
+            return zfindexMax();
         }
 
         zfindex read = 0;

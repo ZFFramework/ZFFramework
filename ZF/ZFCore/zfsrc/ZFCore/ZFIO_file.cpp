@@ -253,18 +253,10 @@ ZFMETHOD_FUNC_DEFINE_3(zfindex, ZFFileRead
         , ZFMP_IN(void *, buf)
         , ZFMP_IN(zfindex, maxByteSize)
         ) {
-    ZFPROTOCOL_INTERFACE_CLASS(ZFFile) *impl = ZFPROTOCOL_ACCESS(ZFFile);
-    if(buf == zfnull) {
-        zfindex curPos = impl->fileTell(token);
-        impl->fileSeek(token, 0, ZFSeekPosEnd);
-        zfindex endPos = impl->fileTell(token);
-        impl->fileSeek(token, curPos, ZFSeekPosBegin);
-        return endPos - curPos;
+    if(token == zfnull || buf == zfnull || maxByteSize == zfindexMax()) {
+        return zfindexMax();
     }
-    if(maxByteSize == zfindexMax()) {
-        return 0;
-    }
-    return impl->fileRead(token, buf, maxByteSize);
+    return ZFPROTOCOL_ACCESS(ZFFile)->fileRead(token, buf, maxByteSize);
 }
 ZFMETHOD_FUNC_DEFINE_3(zfindex, ZFFileWrite
         , ZFMP_IN(void *, token)

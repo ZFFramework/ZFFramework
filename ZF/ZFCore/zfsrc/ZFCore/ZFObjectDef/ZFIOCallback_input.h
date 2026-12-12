@@ -24,11 +24,12 @@ ZF_NAMESPACE_GLOBAL_BEGIN
  *
  * params:
  * -  (void *) buffer to write to
- * -  (zfindex) max byte size to read (excluding '\0')
+ * -  (zfindex) max byte size to read (excluding '\0', you should handle it manually)
  *
  * return:
  * -  (zfindex) byte size actually read if success (excluding '\0'),
  *   or zfindexMax if error
+ *   (buf is null, or count is zfindexMax, or other impl error)
  *
  * ADVANCED:\n
  * for implementations, see #ZFCallbackTagKeyword_ioOwner if need support seek

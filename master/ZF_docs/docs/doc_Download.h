@@ -6,7 +6,7 @@
  * <a href="https://github.com/ZFFramework/ZFFramework" target="_blank">checkout from Github</a>\n
  * \n
  * contents:
- * -  demo:
+ * -  app:
  *   demo projects to show how to use ZFFramework
  * -  tools:
  *   additional tools to build project

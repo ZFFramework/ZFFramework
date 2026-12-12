@@ -198,7 +198,7 @@ zfindex ZFInputCheckMatch(
 }
 
 // ============================================================
-#define _ZFP_ZFInputRead_blockSize 1024
+#define _ZFP_ZFInputRead_blockSize 4096
 zfindex ZFInputRead(
         ZF_IN_OUT const ZFOutput &output
         , ZF_IN_OUT const ZFInput &input
@@ -233,6 +233,7 @@ zfindex ZFInputRead(
     }
     return read;
 }
+#undef _ZFP_ZFInputRead_blockSize
 
 zfindex ZFInputRead(
         ZF_IN_OUT zfstring &ret
@@ -241,31 +242,52 @@ zfindex ZFInputRead(
         ) {
     zfindex read = 0;
     if(input) {
-        zfindex readCount = 0;
-        zfindex toRead = 0;
-        do {
-            if(read + _ZFP_ZFInputRead_blockSize <= size) {
-                toRead = _ZFP_ZFInputRead_blockSize;
+        zfindex toRead = input.ioSize();
+        if(toRead != zfindexMax()) {
+            if(size < toRead) {
+                toRead = size;
             }
-            else {
-                toRead = size - read;
-            }
-            ret.capacity(ret.length() + (read + toRead));
-            readCount = input.execute(ret.zfunsafe_buffer() + ret.length(), toRead);
-            if(readCount == zfindexMax()) {
+            ret.capacity(ret.length() + toRead + 1);
+            read = input.execute(ret.zfunsafe_buffer() + ret.length(), toRead);
+            if(read == zfindexMax()) {
+                ret.zfunsafe_buffer()[ret.length()] = '\0';
                 return zfindexMax();
             }
-            read += readCount;
-            ret.zfunsafe_length(ret.length() + readCount);
-            if(readCount < toRead) {
-                ret.zfunsafe_buffer()[ret.length()] = '\0';
-                break;
-            }
-        } while(zftrue);
+            ret.zfunsafe_buffer()[ret.length() + read] = '\0';
+            ret.zfunsafe_length(ret.length() + read);
+        }
+        else {
+            zfindex blockSize = 32;
+            do {
+                if(read + blockSize <= size) {
+                    toRead = blockSize;
+                }
+                else {
+                    toRead = size - read;
+                    if(toRead == 0) {
+                        break;
+                    }
+                }
+                ret.capacity(ret.length() + toRead + 1);
+                zfindex readCount = input.execute(ret.zfunsafe_buffer() + ret.length(), toRead);
+                if(readCount == zfindexMax()) {
+                    ret.zfunsafe_buffer()[ret.length()] = '\0';
+                    return zfindexMax();
+                }
+                read += readCount;
+                ret.zfunsafe_length(ret.length() + readCount);
+                if(readCount < toRead) {
+                    ret.zfunsafe_buffer()[ret.length()] = '\0';
+                    break;
+                }
+                if(blockSize < 4096) {
+                    blockSize *= 2;
+                }
+            } while(zftrue);
+        }
     }
     return read;
 }
-#undef _ZFP_ZFInputRead_blockSize
 
 // ============================================================
 zfindex ZFInputReadLine(
